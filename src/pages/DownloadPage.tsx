@@ -63,7 +63,6 @@ export function DownloadPage(): React.JSX.Element {
                 <a
                   className="button button--primary"
                   href={target.url}
-                  target="_blank"
                   rel="noreferrer"
                   onClick={() => handleDownload(target.id)}
                 >
@@ -91,7 +90,7 @@ export function DownloadPage(): React.JSX.Element {
 
           <p style={{ textAlign: 'center' }}>
             All builds live on the{' '}
-            <a href={site.links.releases} target="_blank" rel="noreferrer">
+            <a href={site.links.releases} rel="noreferrer">
               GitHub releases page
             </a>
             . {site.name} is open source — you can also{' '}

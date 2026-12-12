@@ -34,7 +34,6 @@ export function HomePage(): React.JSX.Element {
               <a
                 className="button button--primary"
                 href={site.links.releases}
-                target="_blank"
                 rel="noreferrer"
                 onClick={() => handleCta('download')}
               >
@@ -110,7 +109,6 @@ export function HomePage(): React.JSX.Element {
               <a
                 className="button button--primary"
                 href={site.links.releases}
-                target="_blank"
                 rel="noreferrer"
                 onClick={() => handleCta('download-banner')}
               >
