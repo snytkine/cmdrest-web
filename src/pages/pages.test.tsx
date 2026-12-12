@@ -12,7 +12,7 @@ import { DownloadPage } from './DownloadPage';
 import { DocsPage } from './DocsPage';
 import { DocArticlePage } from './DocArticlePage';
 import { DocExamplesPage } from './DocExamplesPage';
-import { TutorialsPage } from './TutorialsPage';
+import { TutorialsComingSoon, TutorialsPage } from './TutorialsPage';
 import { TutorialArticlePage } from './TutorialArticlePage';
 import { NotFoundPage } from './NotFoundPage';
 import { features, getHighlightedFeatures } from '../content/features';
@@ -262,45 +262,33 @@ describe('DocExamplesPage', () => {
   });
 });
 
+// Behaviour with configured tutorials is covered in
+// TutorialsWithPages.test.tsx, which mocks the tutorial config.
 describe('TutorialsPage', () => {
-  it('renders a sidebar link for every configured tutorial', () => {
-    renderWithRouter(<TutorialsPage />);
-    for (const page of tutorialPages) {
-      const expectedPath = page === firstTutorialPage ? '/tutorials' : `/tutorials/${page.slug}`;
-      expect(screen.getByRole('link', { name: page.title })).toHaveAttribute(
-        'href',
-        expectedPath,
-      );
-    }
+  it('has no tutorials configured yet', () => {
+    expect(tutorialPages).toHaveLength(0);
+    expect(firstTutorialPage).toBeUndefined();
   });
 
-  it('logs a tutorials-nav-click interaction naming the page', () => {
+  it('omits the sidebar navigation while there are no tutorials', () => {
     renderWithRouter(<TutorialsPage />);
-    fireEvent.click(screen.getByRole('link', { name: firstTutorialPage.title }));
-    expect(capture.records).toContainEqual(
-      expect.objectContaining({
-        message: 'tutorials-nav-click',
-        data: { page: firstTutorialPage.title },
-      }),
+    expect(screen.getByRole('heading', { name: 'Tutorials' })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: 'Tutorial pages' })).toBeNull();
+  });
+});
+
+describe('TutorialsComingSoon', () => {
+  it('announces that tutorials are coming soon and links to the docs', () => {
+    renderWithRouter(<TutorialsComingSoon />);
+    expect(screen.getByRole('heading', { name: 'Tutorials coming soon' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'the documentation' })).toHaveAttribute(
+      'href',
+      '/docs',
     );
   });
 });
 
 describe('TutorialArticlePage', () => {
-  it('renders the title, description and content for the given slug', () => {
-    renderWithRouter(<TutorialArticlePage slug={firstTutorialPage.slug} />);
-    expect(screen.getByTestId(`tutorial-${firstTutorialPage.slug}`)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(firstTutorialPage.title);
-    expect(screen.getByText(firstTutorialPage.description)).toBeInTheDocument();
-  });
-
-  it('embeds the tutorial video with an accessible title', () => {
-    renderWithRouter(<TutorialArticlePage slug={firstTutorialPage.slug} />);
-    expect(
-      screen.getByTitle('Download and Install CmdRest on macOS'),
-    ).toHaveAttribute('src', 'https://www.youtube.com/embed/4MvfghJnmbo');
-  });
-
   it('shows the 404 page for an unknown slug', () => {
     renderWithRouter(<TutorialArticlePage slug="no-such-tutorial" />);
     expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();

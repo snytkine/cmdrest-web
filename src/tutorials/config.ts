@@ -9,7 +9,6 @@
  * two-step change: add the page component and one entry to {@link tutorialPages}.
  */
 import type { ComponentType } from 'react';
-import { DownloadAndInstallTutorial } from './pages/DownloadAndInstallTutorial';
 
 /** One tutorial page. */
 export interface TutorialPageConfig {
@@ -23,17 +22,21 @@ export interface TutorialPageConfig {
   readonly Content: ComponentType;
 }
 
-/** The page shown at `/tutorials` itself (also first in the sidebar). */
-export const firstTutorialPage: TutorialPageConfig = {
-  slug: 'download-and-install',
-  title: 'Download and Install',
-  description:
-    'Step by step tutorials on downloading and installing native Mac OS version of CmdRest application.',
-  Content: DownloadAndInstallTutorial,
-};
+/**
+ * Ordered list of tutorial pages.
+ *
+ * Empty for now: the original macOS "Download and Install" walkthrough
+ * covered the old unsigned binary and was removed when releases moved to
+ * the signed `.pkg` installer. While this list is empty, `/tutorials`
+ * shows a "coming soon" notice instead of a sidebar and article.
+ */
+export const tutorialPages: readonly TutorialPageConfig[] = [];
 
-/** Ordered list of tutorial pages. */
-export const tutorialPages: readonly TutorialPageConfig[] = [firstTutorialPage];
+/**
+ * The page shown at `/tutorials` itself (also first in the sidebar), or
+ * `undefined` when no tutorials are configured yet.
+ */
+export const firstTutorialPage: TutorialPageConfig | undefined = tutorialPages[0];
 
 /** Looks up a tutorial page by its URL slug. */
 export function getTutorialPage(slug: string): TutorialPageConfig | undefined {

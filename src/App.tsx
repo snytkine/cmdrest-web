@@ -17,7 +17,7 @@ import { DownloadPage } from './pages/DownloadPage';
 import { DocsPage } from './pages/DocsPage';
 import { DocArticlePage } from './pages/DocArticlePage';
 import { DocExamplesPage } from './pages/DocExamplesPage';
-import { TutorialsPage } from './pages/TutorialsPage';
+import { TutorialsComingSoon, TutorialsPage } from './pages/TutorialsPage';
 import { TutorialArticlePage } from './pages/TutorialArticlePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { firstDocPage, EXAMPLES_SLUG } from './docs/config';
@@ -40,8 +40,18 @@ export function App(): React.JSX.Element {
               <Route path=":slug" element={<DocArticlePage />} />
             </Route>
             <Route path="tutorials" element={<TutorialsPage />}>
-              {/* The tutorials index shows the first configured tutorial in place. */}
-              <Route index element={<TutorialArticlePage slug={firstTutorialPage.slug} />} />
+              {/* The tutorials index shows the first configured tutorial in place,
+                  or a "coming soon" notice while there are none. */}
+              <Route
+                index
+                element={
+                  firstTutorialPage === undefined ? (
+                    <TutorialsComingSoon />
+                  ) : (
+                    <TutorialArticlePage slug={firstTutorialPage.slug} />
+                  )
+                }
+              />
               <Route path=":slug" element={<TutorialArticlePage />} />
             </Route>
             {/* Catch-all: any unknown path shows the 404 page. */}

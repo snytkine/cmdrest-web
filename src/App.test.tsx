@@ -85,16 +85,16 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { name: 'Your first test suite' })).toBeInTheDocument();
   });
 
-  it('renders the tutorials section at /tutorials with the first tutorial', () => {
+  it('renders the tutorials section at /tutorials with a coming-soon notice', () => {
     renderWithRouter(<App />, '/tutorials');
     expect(screen.getByRole('heading', { name: 'Tutorials' })).toBeInTheDocument();
-    // The index route loads and renders the first configured tutorial.
-    expect(screen.getByTestId('tutorial-download-and-install')).toBeInTheDocument();
+    // No tutorials are configured, so the index route shows the placeholder.
+    expect(screen.getByTestId('tutorials-coming-soon')).toBeInTheDocument();
   });
 
-  it('renders a tutorial page at /tutorials/<slug>', () => {
+  it('shows the 404 page for the removed macOS install tutorial', () => {
     renderWithRouter(<App />, '/tutorials/download-and-install');
-    expect(screen.getByTestId('tutorial-download-and-install')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
   });
 
   it('navigates to the Tutorials page through the navbar', async () => {
