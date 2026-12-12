@@ -34,7 +34,7 @@ export function Footer(): React.JSX.Element {
           <a href={site.links.sourceCode} target="_blank" rel="noreferrer" onClick={() => handleClick('source')}>
             Source code
           </a>
-          <a href={site.links.releases} target="_blank" rel="noreferrer" onClick={() => handleClick('releases')}>
+          <a href={site.links.releases} rel="noreferrer" onClick={() => handleClick('releases')}>
             Releases &amp; downloads
           </a>
           <Link to="/docs" onClick={() => handleClick('docs')}>

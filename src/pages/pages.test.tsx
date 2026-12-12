@@ -71,6 +71,15 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Read the docs' })).toHaveAttribute('href', '/docs');
   });
 
+  // Popup-blocker extensions cancel clicks on target="_blank" links, which
+  // left the download buttons doing nothing; they must open in the same tab.
+  it('opens every releases link in the same tab', () => {
+    renderWithRouter(<HomePage />);
+    for (const name of [`Download ${site.name}`, 'Download now']) {
+      expect(screen.getByRole('link', { name })).not.toHaveAttribute('target');
+    }
+  });
+
   it('shows every highlighted feature as a card', () => {
     renderWithRouter(<HomePage />);
     for (const feature of getHighlightedFeatures()) {
@@ -153,6 +162,20 @@ describe('DownloadPage', () => {
         site.links.releases,
       );
     }
+  });
+
+  // See the HomePage test of the same name: popup blockers cancel
+  // target="_blank" clicks, so download links must open in the same tab.
+  it('opens every releases link in the same tab', () => {
+    renderWithRouter(<DownloadPage />);
+    for (const target of downloadTargets) {
+      expect(screen.getByRole('link', { name: `Get for ${target.name}` })).not.toHaveAttribute(
+        'target',
+      );
+    }
+    expect(screen.getByRole('link', { name: 'GitHub releases page' })).not.toHaveAttribute(
+      'target',
+    );
   });
 
   it('mentions that no runtime is required', () => {

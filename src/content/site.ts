@@ -7,7 +7,13 @@
 
 /** External links related to the CmdRest project. */
 export interface SiteLinks {
-  /** GitHub releases page with downloadable native builds. */
+  /**
+   * GitHub releases page with downloadable native builds.
+   *
+   * Links to it open in the same tab (no `target="_blank"`): popup-blocker
+   * extensions cancel `_blank` clicks, which made the download buttons
+   * appear dead.
+   */
   readonly releases: string;
   /** GitHub repository with the open-source code. */
   readonly sourceCode: string;

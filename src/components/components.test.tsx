@@ -111,6 +111,8 @@ describe('Footer', () => {
       'href',
       site.links.releases,
     );
+    // Popup blockers cancel target="_blank" clicks; open releases in place.
+    expect(screen.getByRole('link', { name: /Releases/ })).not.toHaveAttribute('target');
     // Documentation now lives on the site itself.
     expect(screen.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', '/docs');
   });
