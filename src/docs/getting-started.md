@@ -6,34 +6,33 @@ There are two ways to start using cmd-rest: download a pre-built binary and run 
 
 Grab the latest release for your operating system from the [Download page](/download) (or directly from the [GitHub releases page](https://github.com/snytkine/cmd-rest/releases)).
 
-If you're downloading for macOS, make sure to pick the build that matches your Mac's chip:
-
-- **Apple Silicon** (M1/M2/M3/M4 — the default on newer Macs): `cmd-rest-macos-aarch64`
-- **Intel** (older Macs): `cmd-rest-macos-intelx86`
+On macOS, download the installer `cmd-rest-<version>-macos-aarch64.pkg`. cmd-rest supports **Apple Silicon** Macs (M1 and later) only; Intel-based Macs are no longer supported, and v2.0.3 is the last release with an Intel build (`cmd-rest-macos-intel_x86`).
 
 <div class="notice">
 
 Important — macOS users
 
-The macOS binaries are not signed with an Apple developer certificate, so macOS will refuse to run them right after download ("cannot be opened because the developer cannot be verified"). Clear the quarantine flag first:
+The installer is signed with an Apple Developer ID and notarized by Apple, so macOS opens it without any security warning. Double-click the downloaded `.pkg` and follow the steps; it installs `cmd-rest` into `/usr/local/bin` (you are asked for your password). The `cmd-rest` command is then available from any directory in the terminal.
+
+To install from a script or CI job instead:
 
 ```bash
-# Intel Mac
-xattr -d com.apple.quarantine ~/Downloads/cmd-rest-macos-intelx86
-
-# Apple Silicon Mac (default on newer Macs)
-xattr -d com.apple.quarantine ~/Downloads/cmd-rest-macos-aarch64
+sudo installer -pkg ~/Downloads/cmd-rest-<version>-macos-aarch64.pkg -target /
 ```
 
-Then move the binary into `/usr/local/bin`, rename it to `cmd-rest`, and make it executable. This step needs `sudo` because `/usr/local/bin` is owned by root:
+No administrator rights? Unpack the installer and copy the signed binary wherever you like:
 
 ```bash
-# Replace the filename below with the one you downloaded
-sudo mv ~/Downloads/cmd-rest-macos-aarch64 /usr/local/bin/cmd-rest
-sudo chmod +x /usr/local/bin/cmd-rest
+pkgutil --expand-full ~/Downloads/cmd-rest-<version>-macos-aarch64.pkg ~/cmd-rest-pkg
+find ~/cmd-rest-pkg -name cmd-rest -type f
 ```
 
-Once moved, the `cmd-rest` command is available from any directory in the macOS terminal.
+To uninstall:
+
+```bash
+sudo rm /usr/local/bin/cmd-rest
+sudo pkgutil --forget io.github.snytkine.cmdrest.pkg
+```
 
 </div>
 
