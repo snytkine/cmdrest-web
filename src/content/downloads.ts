@@ -25,7 +25,7 @@ export const downloadTargets: readonly DownloadTarget[] = [
   {
     id: 'macos',
     name: 'macOS',
-    note: 'Native builds for Apple Silicon and Intel Macs. Download, unpack and run — no runtime needed.',
+    note: 'Native build for Apple Silicon Macs (M1 and later). Download and run — no runtime needed.',
     url: site.links.releases,
   },
   {

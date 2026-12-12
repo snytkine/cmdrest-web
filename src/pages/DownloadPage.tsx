@@ -76,37 +76,17 @@ export function DownloadPage(): React.JSX.Element {
           <div className="notice" data-testid="macos-notice">
             <p>Important — macOS users</p>
             <p>
-              The macOS binaries are not signed with an Apple developer certificate, so macOS
-              will refuse to run them right after download (&quot;cannot be opened because the
-              developer cannot be verified&quot;). Clear the quarantine flag first:
+              Download the installer <code>cmd-rest-&lt;version&gt;-macos-aarch64.pkg</code>. It
+              is signed with an Apple Developer ID and notarized by Apple, so macOS opens it
+              without any security warning. Double-click it and follow the steps; it installs{' '}
+              <code>cmd-rest</code> into <code>/usr/local/bin</code>, so the command is available
+              from any directory in the terminal. Apple Silicon Macs (M1 and later) only.
             </p>
+            <p>To install from a script or CI job instead:</p>
             <CodeBlock
               title="Terminal"
-              code={[
-                '# Intel Mac',
-                'xattr -d com.apple.quarantine ~/Downloads/cmd-rest-macos-intelx86',
-                '',
-                '# Apple Silicon Mac (default on newer Macs)',
-                'xattr -d com.apple.quarantine ~/Downloads/cmd-rest-macos-aarch64',
-              ].join('\n')}
+              code="sudo installer -pkg ~/Downloads/cmd-rest-<version>-macos-aarch64.pkg -target /"
             />
-            <p>
-              Then move the binary into <code>/usr/local/bin</code>, rename it to{' '}
-              <code>cmd-rest</code>, and make it executable. This step needs <code>sudo</code>{' '}
-              because <code>/usr/local/bin</code> is owned by root:
-            </p>
-            <CodeBlock
-              title="Terminal"
-              code={[
-                '# Replace the filename below with the one you downloaded',
-                'sudo mv ~/Downloads/cmd-rest-macos-aarch64 /usr/local/bin/cmd-rest',
-                'sudo chmod +x /usr/local/bin/cmd-rest',
-              ].join('\n')}
-            />
-            <p>
-              Once moved, the <code>cmd-rest</code> command is available from any directory in
-              the macOS terminal.
-            </p>
           </div>
 
           <p style={{ textAlign: 'center' }}>
