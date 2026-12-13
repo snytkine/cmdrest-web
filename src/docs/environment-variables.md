@@ -61,16 +61,17 @@ The tool automatically detects your environment and chooses an output mode (inte
 
 ## HTTP proxy
 
-All three are read from the OS environment or the suite's `.env` file. See
+All four are read from the OS environment or the suite's `.env` file. See
 [Requests Through a Proxy](requests-through-a-proxy.md) for the full picture.
 
 | Variable | Effect |
 |----------|--------|
 | `HTTP_PROXY` | Proxy used for `http://` targets, as `http://host[:port]`. May embed credentials (`http://user:pass@host:port`). Applies **automatically** to any rest-client that does not declare a `proxy` key — no opt-in flag needed. The lowercase `http_proxy` is also accepted; uppercase wins if both are set. |
 | `HTTPS_PROXY` | Same, for `https://` targets. Note this names the proxy used *for TLS destinations* — the proxy URL itself is still `http://`, because the client connects to the proxy in plaintext and tunnels the endpoint's TLS through it with `CONNECT`. The lowercase `https_proxy` is also accepted. |
+| `NO_PROXY` | Comma- and/or space-separated list of target hosts that **skip** the `HTTP_PROXY` / `HTTPS_PROXY` proxy and connect directly: `*` (every host), a domain such as `example.com` or `.example.com` (matches the domain and all its subdomains), a host name such as `localhost`, or a literal IP such as `127.0.0.1` or `::1` (matches only that same literal — no DNS lookup). Any entry may end in `:port`. CIDR ranges are not supported; unrecognised entries are ignored. Applies to the environment proxy only — not to a rest-client's own `proxy` object unless `PROXY_USE_ENV=true` makes the environment proxy replace it. The lowercase `no_proxy` is also accepted; uppercase wins if both are set. See [Skipping the proxy for some hosts](requests-through-a-proxy.md#skipping-the-proxy-for-some-hosts-no_proxy). |
 | `PROXY_USE_ENV` | Set to `true` (case-insensitive) so that `HTTP_PROXY` / `HTTPS_PROXY` **override** a `proxy` object declared on a rest-client. Not needed for the variables to work at all — only to resolve a conflict. The override is all-or-nothing: the YAML block is discarded entirely, credentials included. |
 
-A rest-client that declares `proxy: false` ignores all three; that opt-out cannot be overridden.
+A rest-client that declares `proxy: false` ignores all four; that opt-out cannot be overridden.
 
 ### Keeping proxy credentials out of your suite
 
