@@ -35,7 +35,7 @@ always the default client used by every request.
 | `auth` | Object | (none) | Optional HTTP Basic Auth applied as default to all requests in the suite. See "Authentication" section below. |
 | `ssl` | Object | (none) | Optional custom SSL/TLS settings — skip certificate validation, a custom truststore, and/or a client keystore for mutual TLS. See [Custom SSL Certificates](custom-ssl-certificates.md). |
 | `follow-redirects` | Boolean | `true` | Whether to follow HTTP redirect (3xx) responses. Set to `false` to make the 3xx response itself visible to assertions. Available only on the rest-client, not on individual tests. See [Handling HTTP Redirects](handling-http-redirects.md). |
-| `proxy` | Object or `false` | (none) | Optional HTTP proxy for this client's requests. Omit the key to inherit an `HTTP_PROXY` / `HTTPS_PROXY` environment proxy automatically; set to `false` to opt out of proxying entirely, even when those variables are set. See [Requests Through a Proxy](requests-through-a-proxy.md). |
+| `proxy` | Object or `false` | (none) | Optional HTTP proxy for this client's requests. Omit the key to inherit an `HTTP_PROXY` / `HTTPS_PROXY` environment proxy automatically (hosts listed in `NO_PROXY` still connect directly); set to `false` to opt out of proxying entirely, even when those variables are set. See [Requests Through a Proxy](requests-through-a-proxy.md). |
 
 #### `proxy` object fields
 
