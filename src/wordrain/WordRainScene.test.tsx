@@ -66,6 +66,11 @@ describe('WordRainScene', () => {
     expect(canvas).toHaveStyle({ height: `${wordRainSettings.height}px` });
   });
 
+  it('has no start/stop button (only the hero animation gets one)', () => {
+    render(<WordRainScene />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('paints the background and a field of characters on mount', () => {
     render(<WordRainScene />);
     expect(fakeContext.fillRect).toHaveBeenCalled();

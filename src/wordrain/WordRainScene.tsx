@@ -377,7 +377,7 @@ export function WordRainScene({
       data-testid="wordrain-scene"
       style={{ height: settings.height }}
       role="img"
-      aria-label={`Animated field of characters out of which the words ${settings.words.join(', ')} appear in turn. Click to pause or resume.`}
+      aria-label={`Animated field of characters out of which the words ${settings.words.join(', ')} appear in turn.`}
       onClick={handleClick}
     />
   );

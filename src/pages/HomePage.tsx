@@ -47,11 +47,11 @@ export function HomePage(): React.JSX.Element {
                 Read the docs
               </Link>
             </div>
-            <div className="hero__platforms" aria-label="Supported platforms">
-              <span>macOS</span>
-              <span>Windows</span>
-              <span>Linux</span>
-            </div>
+            <ul className="hero__platforms" aria-label="Supported platforms">
+              <li>macOS</li>
+              <li>Windows</li>
+              <li>Linux</li>
+            </ul>
           </div>
           <div className="hero__scene" data-testid="hero-scene">
             <MatrixScene />

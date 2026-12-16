@@ -10,12 +10,16 @@
  *
  * Controlling the animation
  * -------------------------
+ * - The "Stop animation" / "Start animation" button (keyboard and
+ *   screen-reader accessible; optional and positioned through
+ *   `matrixSettings.toggleButton`).
  * - Clicking anywhere inside the animation toggles it.
  * - Programmatically via the helpers in `matrixController.ts`
  *   (`startMatrixAnimation()`, `stopMatrixAnimation()`, ...).
  * - From the browser console: `window.cmdrestMatrix.stop()` etc.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimationToggleButton } from '../components/AnimationToggleButton';
 import { matrixSettings } from './matrixSettings';
 import {
   registerMatrixAnimationController,
@@ -67,7 +71,7 @@ function prefersReducedMotion(): boolean {
  *
  * Respects `prefers-reduced-motion`: users who ask for less motion get
  * a static frame with the first word formed, and can still start the
- * animation with a click.
+ * animation with the button or a click.
  */
 export function MatrixScene({
   settings = matrixSettings,
@@ -77,6 +81,10 @@ export function MatrixScene({
 }): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<MatrixAnimationController | null>(null);
+  // Mirrors the controller's running flag so the button label stays in
+  // sync no matter who started/stopped the animation (button, canvas
+  // click, `window.cmdrestMatrix` or the programmatic helpers).
+  const [running, setRunning] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,7 +103,7 @@ export function MatrixScene({
     let simTime = 0;
     let lastFrame: number | null = null;
     let frameId: number | null = null;
-    let running = false;
+    let playing = false;
 
     /** Rebuilds the grid and repaints the background for a new size. */
     const applySize = (): void => {
@@ -185,17 +193,20 @@ export function MatrixScene({
     };
 
     const start = (): void => {
-      if (running || typeof window.requestAnimationFrame !== 'function') {
-        running = true;
+      if (playing || typeof window.requestAnimationFrame !== 'function') {
+        playing = true;
+        setRunning(true);
         return;
       }
-      running = true;
+      playing = true;
+      setRunning(true);
       lastFrame = null;
       frameId = window.requestAnimationFrame(onFrame);
     };
 
     const stop = (): void => {
-      running = false;
+      playing = false;
+      setRunning(false);
       if (frameId !== null) {
         window.cancelAnimationFrame(frameId);
         frameId = null;
@@ -206,14 +217,14 @@ export function MatrixScene({
       start,
       stop,
       toggle: () => {
-        if (running) {
+        if (playing) {
           stop();
         } else {
           start();
         }
-        return running;
+        return playing;
       },
-      isRunning: () => running,
+      isRunning: () => playing,
     };
     controllerRef.current = controller;
     registerMatrixAnimationController(controller);
@@ -249,20 +260,29 @@ export function MatrixScene({
     };
   }, [settings]);
 
-  /** Click anywhere inside the animation to stop/restart it. */
-  const handleClick = (): void => {
+  /** Stops/restarts the animation (canvas click or the toggle button). */
+  const handleToggle = (): void => {
     const nowRunning = controllerRef.current?.toggle() ?? false;
     logInteraction('matrix-toggle', { running: nowRunning });
   };
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="matrix-scene"
-      data-testid="matrix-scene"
-      role="img"
-      aria-label="Matrix-style animation of binary rain forming the words CmdRest and Test. Click to pause or resume."
-      onClick={handleClick}
-    />
+    <div className="matrix-scene-frame">
+      <canvas
+        ref={canvasRef}
+        className="matrix-scene"
+        data-testid="matrix-scene"
+        role="img"
+        aria-label="Decorative animation of binary rain forming the words CmdRest and Test."
+        onClick={handleToggle}
+      />
+      {settings.toggleButton.enabled && (
+        <AnimationToggleButton
+          running={running}
+          position={settings.toggleButton.position}
+          onToggle={handleToggle}
+        />
+      )}
+    </div>
   );
 }
