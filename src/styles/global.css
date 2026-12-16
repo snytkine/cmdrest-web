@@ -14,10 +14,10 @@
   --color-surface: #ffffff;       /* cards and elevated surfaces          */
   --color-ink: #0f172a;           /* headings / primary text (slate-900)  */
   --color-ink-soft: #475569;      /* body text (slate-600)                */
-  --color-ink-faint: #94a3b8;     /* muted text (slate-400)               */
+  --color-ink-faint: #64748b;     /* muted text (slate-500, 4.5:1+ on bg) */
   --color-line: #e2e8f0;          /* hairline borders (slate-200)         */
-  --color-green: #16a34a;         /* primary accent (terminal green)      */
-  --color-green-dark: #15803d;    /* hover / active accent                */
+  --color-green: #15803d;         /* primary accent (green-700, 4.5:1+)   */
+  --color-green-dark: #166534;    /* hover / active accent                */
   --color-green-bright: #4ade80;  /* glows and highlights on dark chrome  */
   --color-green-soft: #dcfce7;    /* soft green wash backgrounds          */
   --color-terminal: #0f172a;      /* dark chrome for code blocks          */
@@ -25,8 +25,8 @@
   --color-amber-line: #fcd34d;    /* warning/notice border (amber-300)    */
   --color-amber-soft: #fffbeb;    /* warning/notice background (amber-50) */
   --color-terminal-line: transparent;      /* outline of dark chrome (dark theme only) */
-  --color-button: #16a34a;        /* filled primary button                */
-  --color-button-hover: #15803d;  /* filled primary button, hovered       */
+  --color-button: #15803d;        /* filled primary button (white text 5:1) */
+  --color-button-hover: #166534;  /* filled primary button, hovered       */
   --color-nav-bg: rgba(248, 250, 252, 0.85); /* translucent navbar        */
   --color-hover: rgba(15, 23, 42, 0.05);   /* hover wash on nav links     */
   --color-switch-off: #cbd5e1;    /* theme switch track when off          */
@@ -153,7 +153,7 @@ code {
 
 .section-heading__eyebrow {
   display: inline-block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -165,12 +165,12 @@ code {
 }
 
 .section-heading__title {
-  font-size: clamp(28px, 4vw, 40px);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 800;
 }
 
 .section-heading__lede {
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--color-ink-soft);
 }
 
@@ -248,7 +248,7 @@ code {
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: 19px;
+  font-size: 1.1875rem;
   color: var(--color-ink);
   letter-spacing: -0.02em;
 }
@@ -277,7 +277,7 @@ code {
   gap: 9px;
   padding: 6px 12px 6px 7px;
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-ink-soft);
   /* Gives the icon's hover tilt its 3D depth. */
@@ -543,7 +543,7 @@ code {
   gap: 8px;
   padding: 13px 26px;
   border-radius: 10px;
-  font-size: 15.5px;
+  font-size: 0.9688rem;
   font-weight: 700;
   border: 1px solid transparent;
   cursor: pointer;
@@ -592,7 +592,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 600;
   color: var(--color-green-dark);
   background: var(--color-green-soft);
@@ -602,7 +602,7 @@ code {
 }
 
 .hero__title {
-  font-size: clamp(36px, 5.4vw, 58px);
+  font-size: clamp(2.25rem, 5.4vw, 3.625rem);
   font-weight: 800;
 }
 
@@ -612,7 +612,7 @@ code {
 }
 
 .hero__lede {
-  font-size: 18px;
+  font-size: 1.125rem;
   max-width: 34em;
   margin-bottom: 30px;
 }
@@ -627,7 +627,10 @@ code {
 .hero__platforms {
   display: flex;
   gap: 18px;
-  font-size: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-ink-faint);
 }
@@ -711,13 +714,13 @@ code {
 }
 
 .feature-card__title {
-  font-size: 17.5px;
+  font-size: 1.0938rem;
   font-weight: 700;
   margin-bottom: 6px;
 }
 
 .feature-card__description {
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin: 0;
 }
 
@@ -731,7 +734,7 @@ code {
 }
 
 .feature-category__title {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -740,7 +743,7 @@ code {
 }
 
 .feature-category__count {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--color-green-dark);
   background: var(--color-green-soft);
@@ -781,7 +784,7 @@ code {
 .code-block__title {
   margin-left: 8px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   color: #94a3b8;
 }
 
@@ -790,7 +793,7 @@ code {
   padding: 20px 22px;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   line-height: 1.7;
   color: #e2e8f0;
 }
@@ -837,12 +840,12 @@ code {
 }
 
 .download-card__name {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
 }
 
 .download-card__note {
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   flex: 1;
 }
 
@@ -862,7 +865,7 @@ code {
    file and rendered through marked. */
 .notice > p:first-child {
   color: var(--color-amber);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -870,7 +873,7 @@ code {
 }
 
 .notice > p:not(:first-child) {
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin-bottom: 14px;
 }
 
@@ -898,7 +901,7 @@ code {
 
 .cta-banner__title {
   color: #ffffff;
-  font-size: clamp(26px, 3.6vw, 36px);
+  font-size: clamp(1.625rem, 3.6vw, 2.25rem);
   font-weight: 800;
 }
 
@@ -950,7 +953,7 @@ code {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--color-ink);
   margin-bottom: 6px;
@@ -974,7 +977,7 @@ code {
   border-top: 1px solid var(--color-line);
   background: var(--color-surface);
   padding: 48px 0 40px;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
 }
 
 .footer__inner {
@@ -988,7 +991,7 @@ code {
 .footer__brand {
   font-weight: 800;
   color: var(--color-ink);
-  font-size: 17px;
+  font-size: 1.0625rem;
   margin-bottom: 6px;
 }
 
@@ -1005,7 +1008,7 @@ code {
 }
 
 .footer__heading {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1021,12 +1024,12 @@ code {
 }
 
 .page-hero__title {
-  font-size: clamp(32px, 4.6vw, 46px);
+  font-size: clamp(2rem, 4.6vw, 2.875rem);
   font-weight: 800;
 }
 
 .page-hero__lede {
-  font-size: 17.5px;
+  font-size: 1.0938rem;
   max-width: 640px;
   margin: 0 auto;
 }
@@ -1053,7 +1056,7 @@ code {
   padding: 8px 14px;
   border-radius: 8px;
   color: var(--color-ink-soft);
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   font-weight: 500;
 }
 
@@ -1093,7 +1096,7 @@ code {
   color: var(--color-ink);
   box-shadow: var(--shadow-card);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
@@ -1130,24 +1133,24 @@ code {
 /* ---- Rendered markdown -------------------------------------------------------------------- */
 
 .markdown h1 {
-  font-size: 32px;
+  font-size: 2rem;
   margin-bottom: 0.75em;
 }
 
 .markdown h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
   margin-top: 1.75em;
   padding-top: 0.5em;
   border-top: 1px solid var(--color-line);
 }
 
 .markdown h3 {
-  font-size: 19px;
+  font-size: 1.1875rem;
   margin-top: 1.5em;
 }
 
 .markdown h4 {
-  font-size: 16px;
+  font-size: 1rem;
   margin-top: 1.25em;
 }
 
@@ -1173,14 +1176,14 @@ code {
   background: none;
   color: #e2e8f0;
   padding: 0;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
 }
 
 .markdown table {
   width: 100%;
   border-collapse: collapse;
   margin: 0 0 1.5em;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   /* Wide tables scroll rather than break the layout. */
   display: block;
   overflow-x: auto;
@@ -1241,7 +1244,7 @@ code {
 
 .tutorial-description {
   color: var(--color-ink-soft);
-  font-size: 17px;
+  font-size: 1.0625rem;
   margin-bottom: 1.75em;
 }
 
@@ -1266,11 +1269,126 @@ code {
 
 /* ---- Misc ------------------------------------------------------------------------------------ */
 
-/* Accessible focus outline for keyboard users. */
+/* Accessible focus outline for keyboard users: a solid ring that keeps
+   at least 3:1 contrast against the page in both themes. */
 a:focus-visible,
-button:focus-visible {
-  outline: 3px solid rgba(22, 163, 74, 0.5);
+button:focus-visible,
+[tabindex]:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-green-dark);
   outline-offset: 2px;
+}
+
+/* ---- Accessibility helpers -------------------------------------------------------------------- */
+
+/* Visually hidden but still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Skip to main content": off-screen until it receives keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--color-button);
+  color: #ffffff;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  color: #ffffff;
+}
+
+/* The default ring is too dim on the dark terminal-style panels. */
+.cta-banner a:focus-visible,
+.cta-banner button:focus-visible,
+.code-block a:focus-visible,
+.code-block [tabindex]:focus-visible {
+  outline-color: var(--color-green-bright);
+}
+
+/* The main landmark is focus-able by script only (skip link target). */
+.app-shell__main:focus {
+  outline: none;
+}
+
+/* ---- Animation start/stop button -------------------------------------------------------------- */
+
+/* Fills the hero scene so the button can anchor to its corners. */
+.matrix-scene-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.animation-toggle {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #4ade80;
+  background: rgba(6, 11, 22, 0.88);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.animation-toggle:hover {
+  background: #060b16;
+}
+
+/* The page-wide ring is too dim on the dark canvas: use bright green + white gap. */
+.animation-toggle:focus-visible {
+  outline: 3px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.animation-toggle--bottom-left,
+.animation-toggle--bottom-right,
+.animation-toggle--bottom-centered {
+  bottom: 14px;
+}
+
+.animation-toggle--top-left,
+.animation-toggle--top-right,
+.animation-toggle--top-centered {
+  top: 14px;
+}
+
+.animation-toggle--bottom-left,
+.animation-toggle--top-left {
+  left: 14px;
+}
+
+.animation-toggle--bottom-right,
+.animation-toggle--top-right {
+  right: 14px;
+}
+
+.animation-toggle--bottom-centered,
+.animation-toggle--top-centered {
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 /* Respect users who prefer reduced motion: disable our transitions.

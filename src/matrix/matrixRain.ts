@@ -20,6 +20,31 @@ export interface MatrixPhaseDurations {
   readonly dissolve: number;
 }
 
+/**
+ * Where the optional "Stop animation" / "Start animation" button sits
+ * inside the animation. Use these names (not bare strings) in
+ * `matrixSettings.ts`, e.g. `ButtonPosition.BOTTOM_LEFT`.
+ */
+export const ButtonPosition = {
+  BOTTOM_LEFT: 'BOTTOM_LEFT',
+  BOTTOM_RIGHT: 'BOTTOM_RIGHT',
+  BOTTOM_CENTERED: 'BOTTOM_CENTERED',
+  TOP_LEFT: 'TOP_LEFT',
+  TOP_RIGHT: 'TOP_RIGHT',
+  TOP_CENTERED: 'TOP_CENTERED',
+} as const;
+
+/** One of the six `ButtonPosition` values. */
+export type ButtonPosition = (typeof ButtonPosition)[keyof typeof ButtonPosition];
+
+/** Settings of the animation's start/stop button. */
+export interface AnimationButtonSettings {
+  /** Whether the button is rendered at all. */
+  readonly enabled: boolean;
+  /** Which corner / edge-centre of the animation it is anchored to. */
+  readonly position: ButtonPosition;
+}
+
 /** Everything the animation needs to run; see `matrixSettings.ts`. */
 export interface MatrixRainSettings {
   /** Global speed multiplier: 1 = normal, 2 = twice as fast. */
@@ -36,6 +61,8 @@ export interface MatrixRainSettings {
   readonly words: readonly string[];
   /** Phase durations of one word cycle. */
   readonly phases: MatrixPhaseDurations;
+  /** The optional accessible "Stop animation" / "Start animation" button. */
+  readonly toggleButton: AnimationButtonSettings;
 }
 
 /**

@@ -8,7 +8,7 @@
  * bar. Menu toggles, theme changes and outbound clicks are logged
  * through the site's logging framework.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { navItems, site } from '../content/site';
 import { logInteraction } from '../logging';
@@ -39,6 +39,20 @@ export function NavBar(): React.JSX.Element {
   // Whether the mobile dropdown menu is currently open.
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+
+  // Escape closes the open mobile menu (WCAG keyboard operability).
+  useEffect(() => {
+    if (!menuOpen) {
+      return undefined;
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   /** Toggles the mobile menu and logs the interaction. */
   const handleToggle = (): void => {

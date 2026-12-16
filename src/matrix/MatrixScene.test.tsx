@@ -7,8 +7,11 @@
  * toggle and the programmatic controller API.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MatrixScene } from './MatrixScene';
+import { matrixSettings } from './matrixSettings';
+import { ButtonPosition } from './matrixRain';
 import {
   getMatrixAnimationController,
   isMatrixAnimationRunning,
@@ -115,5 +118,96 @@ describe('MatrixScene', () => {
     expect(getMatrixAnimationController()).toBeNull();
     // Clicking is a safe no-op without a controller.
     fireEvent.click(screen.getByTestId('matrix-scene'));
+  });
+
+  it('does not tell users to click an element that is not keyboard reachable', () => {
+    render(<MatrixScene />);
+    expect(screen.getByTestId('matrix-scene')).not.toHaveAccessibleName(/click/i);
+  });
+});
+
+describe('MatrixScene start/stop button', () => {
+  it('is shown by default, labelled "Stop animation" while the animation runs', () => {
+    render(<MatrixScene />);
+    expect(screen.getByRole('button', { name: 'Stop animation' })).toBeInTheDocument();
+  });
+
+  it('stops and restarts the animation and updates its label', async () => {
+    const user = userEvent.setup();
+    render(<MatrixScene />);
+    await user.click(screen.getByRole('button', { name: 'Stop animation' }));
+    expect(isMatrixAnimationRunning()).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Start animation' }));
+    expect(isMatrixAnimationRunning()).toBe(true);
+    expect(screen.getByRole('button', { name: 'Stop animation' })).toBeInTheDocument();
+  });
+
+  it('works from the keyboard alone (Tab, then Enter or Space)', async () => {
+    const user = userEvent.setup();
+    render(<MatrixScene />);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Stop animation' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(isMatrixAnimationRunning()).toBe(false);
+    // Focus stays on the button, whose name has changed.
+    expect(screen.getByRole('button', { name: 'Start animation' })).toHaveFocus();
+    await user.keyboard(' ');
+    expect(isMatrixAnimationRunning()).toBe(true);
+  });
+
+  it('logs a matrix-toggle interaction when used', async () => {
+    const user = userEvent.setup();
+    render(<MatrixScene />);
+    await user.click(screen.getByRole('button', { name: 'Stop animation' }));
+    expect(capture.records).toContainEqual(
+      expect.objectContaining({ message: 'matrix-toggle', data: { running: false } }),
+    );
+  });
+
+  it('keeps its label in sync when the animation is controlled elsewhere', () => {
+    render(<MatrixScene />);
+    act(() => stopMatrixAnimation());
+    expect(screen.getByRole('button', { name: 'Start animation' })).toBeInTheDocument();
+    act(() => startMatrixAnimation());
+    expect(screen.getByRole('button', { name: 'Stop animation' })).toBeInTheDocument();
+    // A click on the canvas flips it too.
+    fireEvent.click(screen.getByTestId('matrix-scene'));
+    expect(screen.getByRole('button', { name: 'Start animation' })).toBeInTheDocument();
+  });
+
+  it('offers "Start animation" first when the visitor prefers reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      render(<MatrixScene />);
+      expect(isMatrixAnimationRunning()).toBe(false);
+      expect(screen.getByRole('button', { name: 'Start animation' })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('is left out when disabled in the settings', () => {
+    render(
+      <MatrixScene settings={{ ...matrixSettings, toggleButton: { enabled: false, position: ButtonPosition.TOP_LEFT } }} />,
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // The animation itself still runs.
+    expect(isMatrixAnimationRunning()).toBe(true);
+  });
+
+  it.each(Object.values(ButtonPosition))('is placed according to the %s setting', (position) => {
+    render(<MatrixScene settings={{ ...matrixSettings, toggleButton: { enabled: true, position } }} />);
+    expect(screen.getByTestId('animation-toggle').className).toContain(
+      `animation-toggle--${position.toLowerCase().replace(/_/g, '-')}`,
+    );
+  });
+
+  it('is enabled and bottom-right in the shipped configuration', () => {
+    expect(matrixSettings.toggleButton).toEqual({ enabled: true, position: ButtonPosition.BOTTOM_RIGHT });
   });
 });

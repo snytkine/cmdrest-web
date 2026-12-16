@@ -5,6 +5,7 @@
  * scene reads every value from here at mount. See the "Hero Matrix
  * animation" section of the README for the full reference.
  */
+import { ButtonPosition } from './matrixRain';
 import type { MatrixRainSettings } from './matrixRain';
 
 export const matrixSettings: MatrixRainSettings = {
@@ -41,5 +42,20 @@ export const matrixSettings: MatrixRainSettings = {
     form: 1.6,
     hold: 3,
     dissolve: 1.4,
+  },
+
+  /**
+   * The "Stop animation" / "Start animation" button (WCAG 2.2.2 Pause,
+   * Stop, Hide: moving content that runs for more than five seconds
+   * needs a way to pause it).
+   *
+   * - `enabled`: set to `false` to leave the button out entirely.
+   * - `position`: where it sits inside the animation — one of
+   *   `ButtonPosition.BOTTOM_LEFT`, `BOTTOM_RIGHT`, `BOTTOM_CENTERED`,
+   *   `TOP_LEFT`, `TOP_RIGHT` or `TOP_CENTERED`.
+   */
+  toggleButton: {
+    enabled: true,
+    position: ButtonPosition.BOTTOM_RIGHT,
   },
 };

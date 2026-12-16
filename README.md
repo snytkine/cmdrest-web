@@ -22,6 +22,7 @@ All knobs live in [`src/matrix/matrixSettings.ts`](src/matrix/matrixSettings.ts)
 | `fontSize` | `15` | Preferred character cell size in px (auto-shrinks so the widest word always fits). |
 | `words` | `['CmdRest', 'Test']` | Words that form out of the rain, one per cycle. |
 | `phases` | `rain 2s, form 1.6s, hold 3s, dissolve 1.4s` | Duration of each phase of a word cycle, at `speed: 1`. |
+| `toggleButton` | `{ enabled: true, position: ButtonPosition.BOTTOM_RIGHT }` | The accessible "Stop animation" / "Start animation" button. `enabled: false` removes it; `position` is one of `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `BOTTOM_CENTERED`, `TOP_LEFT`, `TOP_RIGHT`, `TOP_CENTERED`. |
 
 Words may only use characters defined in the bitmap font in
 `src/matrix/matrixRain.ts` (`C d e m R s t T`); add glyph rows there to
@@ -29,9 +30,12 @@ support more letters.
 
 ### Starting and stopping
 
-Clicking anywhere inside the animation stops it (freezing the current
-frame); clicking again restarts it. Visitors with
-`prefers-reduced-motion` get a static frame and can opt in by clicking.
+The **Stop animation / Start animation** button (see `toggleButton`
+above) is a real button: it can be reached with Tab and used with
+Enter/Space, and its label always reflects the current state. Clicking
+anywhere inside the animation also toggles it. Visitors with
+`prefers-reduced-motion` get a static frame and can opt in with the
+button. The smaller Features-page banner deliberately has no button.
 
 The same controls are available programmatically from
 [`src/matrix/matrixController.ts`](src/matrix/matrixController.ts):
@@ -50,6 +54,27 @@ stopMatrixAnimation();
 All helpers are safe no-ops while no scene is mounted. For quick
 experiments the controller is also exposed on the browser console as
 `window.cmdrestMatrix`, e.g. `cmdrestMatrix.stop()` / `cmdrestMatrix.start()`.
+
+## Accessibility
+
+The site targets WCAG 2.2 AA. What is in place, and where:
+
+- **Keyboard**: a "Skip to main content" link is the first tab stop; every
+  control is a native link/button; a solid focus ring (`global.css`) is
+  visible in both themes; Escape closes the mobile menu.
+- **Screen readers**: landmarks (`header`, `nav`, `main`, `footer`), one
+  descriptive `<title>` per route (`src/content/pageTitle.ts`), labelled
+  switch/menu buttons, decorative graphics hidden with `aria-hidden`.
+- **Contrast**: all text/background token pairs are at least 4.5:1 in
+  both themes (enforced by `src/accessibility.test.tsx`).
+- **Text size**: every font size is in `rem`, so text follows the
+  browser's font-size setting and zoom.
+- **Motion**: `prefers-reduced-motion` is honoured, and the hero
+  animation has the configurable stop/start button described above.
+
+`src/accessibility.test.tsx` runs axe-core on every route plus the
+structure, keyboard and contrast checks. When adding a page, add its
+path to `ROUTES` there.
 
 ## Features page word rain
 
