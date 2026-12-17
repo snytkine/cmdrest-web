@@ -336,6 +336,11 @@ describe('colour contrast (WCAG AA, computed from global.css)', () => {
 });
 
 describe('font scaling', () => {
+  it('underlines the promo link, so it is not identified by colour alone', () => {
+    const rule = /\.promo-banner__link a \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/text-decoration:\s*underline/);
+  });
+
   it('declares every font size in relative units, so text follows the browser setting', () => {
     const fixed = [...css.matchAll(/font-size:\s*([^;]*\d+(?:\.\d+)?px[^;]*);/g)].map((match) => match[0]);
     expect(fixed).toEqual([]);
