@@ -35,6 +35,11 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+        env:
+          # Google Analytics 4 measurement ID, from the repository variable
+          # (Settings → Secrets and variables → Actions → Variables). When
+          # the variable is not set the site is built without analytics.
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
 
       - uses: actions/configure-pages@v5
 

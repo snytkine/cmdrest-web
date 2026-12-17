@@ -163,6 +163,52 @@ Currently, two official plugins are available:
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
+## Google Analytics
+
+The site reports visitors, page views and a few key clicks to Google
+Analytics 4 (`src/analytics/googleAnalytics.ts`). It is active only in
+production builds that receive a measurement ID through the
+`VITE_GA_MEASUREMENT_ID` build-time variable; local development, tests
+and builds without the variable never load Google's script.
+
+### Setup
+
+1. In Google Analytics, open **Admin → Data streams → (your web stream)**
+   and copy the **Measurement ID** (`G-XXXXXXXXXX`).
+2. In the GitHub repository, open **Settings → Secrets and variables →
+   Actions → Variables** and add a repository variable named
+   `VITE_GA_MEASUREMENT_ID` with that ID. The deploy workflow passes it
+   to `npm run build`; the next deploy turns analytics on.
+3. In the same GA data stream, open **Enhanced measurement → ⚙ → Page
+   views** and turn off **"Page changes based on browser history
+   events"**. The site sends its own `page_view` on every navigation (with
+   the correct title, after the page transition); leaving that option on
+   counts every navigation twice.
+
+To try it locally against GA (for example with GA's DebugView), run a
+production build with the variable set:
+
+```bash
+VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX npm run build && npm run preview
+```
+
+### What is sent
+
+| GA event | When | Parameters |
+| --- | --- | --- |
+| `page_view` | First page and every navigation | `page_location`, `page_title` |
+| `download_click` | Download page OS buttons | `os` |
+| `outbound_click` | GitHub links (navbar, footer, banner) | `link_id` |
+| `cta_click` | Hero and banner buttons | `link_id` |
+| `doc_export` | Docs toolbar PDF / Markdown | `format`, `doc_slug` |
+
+Events come from the existing logging calls (`logPageView`,
+`logInteraction`) through `onInteraction` listeners, so components never
+call analytics directly. To send another interaction, add its action
+name to `GA_EVENTS` in `src/analytics/googleAnalytics.ts`. Custom
+parameters such as `os` or `link_id` must be registered as custom
+dimensions in GA (**Admin → Custom definitions**) to show up in reports.
+
 ## React Compiler
 
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).

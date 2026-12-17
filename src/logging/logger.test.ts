@@ -11,6 +11,8 @@ import {
   getTransportNames,
   logInteraction,
   logPageView,
+  onInteraction,
+  PAGE_VIEW_ACTION,
   removeTransport,
   setGlobalLevel,
 } from './logger';
@@ -131,6 +133,35 @@ describe('interaction helpers', () => {
     expect(record.level).toBe('info');
     expect(record.message).toBe('cta-click');
     expect(record.data).toEqual({ target: 'download' });
+  });
+
+  it('notifies interaction listeners of interactions and page views until unsubscribed', () => {
+    const calls: unknown[][] = [];
+    const unsubscribe = onInteraction((action, data) => {
+      calls.push([action, data]);
+    });
+    logInteraction('cta-click', { target: 'download' });
+    logPageView('/features');
+    unsubscribe();
+    logInteraction('cta-click', { target: 'docs' });
+    expect(calls).toEqual([
+      ['cta-click', { target: 'download' }],
+      [PAGE_VIEW_ACTION, { path: '/features' }],
+    ]);
+  });
+
+  it('isolates a throwing interaction listener from the app and other listeners', () => {
+    const seen: string[] = [];
+    const unsubscribeBroken = onInteraction(() => {
+      throw new Error('broken listener');
+    });
+    const unsubscribe = onInteraction((action) => {
+      seen.push(action);
+    });
+    expect(() => logInteraction('cta-click')).not.toThrow();
+    expect(seen).toEqual(['cta-click']);
+    unsubscribeBroken();
+    unsubscribe();
   });
 
   it('logInteraction works without a data payload', () => {
