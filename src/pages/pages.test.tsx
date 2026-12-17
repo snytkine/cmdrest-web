@@ -69,7 +69,7 @@ describe('HomePage', () => {
     expect(within(promo).getByRole('heading', { level: 2 })).toHaveTextContent(
       'Need a DNS server for your network?',
     );
-    expect(promo).toHaveTextContent(/full features DNS server for macOS and Windows/);
+    expect(promo).toHaveTextContent(/full-featured DNS server for macOS and Windows/);
     // It comes after the "Ready to ship" banner in reading order.
     const cta = screen.getByRole('heading', { name: /Ready to ship/ });
     expect(cta.compareDocumentPosition(promo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
