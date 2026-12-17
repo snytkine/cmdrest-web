@@ -65,9 +65,9 @@ describe('HomePage', () => {
 
   it('shows the DemandDNS promo as a labelled region under the CTA banner', () => {
     renderWithRouter(<HomePage />);
-    const promo = screen.getByRole('region', { name: 'Need DNS server for your network?' });
+    const promo = screen.getByRole('region', { name: 'Need a DNS server for your network?' });
     expect(within(promo).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Need DNS server for your network?',
+      'Need a DNS server for your network?',
     );
     expect(promo).toHaveTextContent(/full features DNS server for macOS and Windows/);
     // It comes after the "Ready to ship" banner in reading order.

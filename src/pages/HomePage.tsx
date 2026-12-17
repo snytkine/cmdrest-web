@@ -140,7 +140,7 @@ export function HomePage(): React.JSX.Element {
         <div className="container">
           <div className="promo-banner">
             <h2 className="promo-banner__title" id="promo-demanddns-title">
-              Need DNS server for your network?
+              Need a DNS server for your network?
             </h2>
             <p className="promo-banner__text">
               We created a full features DNS server for macOS and Windows. Easy to use GUI, easy
