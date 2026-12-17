@@ -63,6 +63,31 @@ describe('HomePage', () => {
     expect(screen.getByText(site.description)).toBeInTheDocument();
   });
 
+  it('shows the DemandDNS promo as a labelled region under the CTA banner', () => {
+    renderWithRouter(<HomePage />);
+    const promo = screen.getByRole('region', { name: 'Need DNS server for your network?' });
+    expect(within(promo).getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Need DNS server for your network?',
+    );
+    expect(promo).toHaveTextContent(/full features DNS server for macOS and Windows/);
+    // It comes after the "Ready to ship" banner in reading order.
+    const cta = screen.getByRole('heading', { name: /Ready to ship/ });
+    expect(cta.compareDocumentPosition(promo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('links the promo to demanddns.com in the same tab and logs the click', () => {
+    const { capture, restore } = captureLogs();
+    renderWithRouter(<HomePage />);
+    const link = screen.getByRole('link', { name: 'DemandDNS' });
+    expect(link).toHaveAttribute('href', 'https://demanddns.com');
+    expect(link).not.toHaveAttribute('target');
+    fireEvent.click(link);
+    expect(capture.records).toContainEqual(
+      expect.objectContaining({ message: 'outbound-click', data: { target: 'demanddns-promo' } }),
+    );
+    restore();
+  });
+
   it('links the primary calls to action to releases and docs', () => {
     renderWithRouter(<HomePage />);
     expect(screen.getByRole('link', { name: `Download ${site.name}` })).toHaveAttribute(

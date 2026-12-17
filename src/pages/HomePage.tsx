@@ -1,6 +1,7 @@
 /**
  * Home page: hero with the Matrix rain animation, highlighted features,
- * a YAML + CLI demo section and a closing call-to-action banner.
+ * a YAML + CLI demo section, a closing call-to-action banner and a small
+ * promo for the sister project DemandDNS.
  */
 import { Link } from 'react-router-dom';
 import { site } from '../content/site';
@@ -11,6 +12,9 @@ import { CodeBlock } from '../components/CodeBlock';
 import { SectionHeading } from '../components/SectionHeading';
 import { MatrixScene } from '../matrix/MatrixScene';
 import { logInteraction } from '../logging';
+
+/** Website of the sister project promoted at the bottom of the page. */
+const DEMANDDNS_URL = 'https://demanddns.com';
 
 /** The landing page. */
 export function HomePage(): React.JSX.Element {
@@ -125,6 +129,29 @@ export function HomePage(): React.JSX.Element {
                 Star on GitHub
               </a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---- Promo: sister project ------------------------------------- */}
+      {/* A labelled region, so screen-reader users can find (or skip) it
+          by landmark and hear its heading as its name. */}
+      <section className="section promo-section" aria-labelledby="promo-demanddns-title">
+        <div className="container">
+          <div className="promo-banner">
+            <h2 className="promo-banner__title" id="promo-demanddns-title">
+              Need DNS server for your network?
+            </h2>
+            <p className="promo-banner__text">
+              We created a full features DNS server for macOS and Windows. Easy to use GUI, easy
+              installation, support for local zones and custom DNS Block Lists
+            </p>
+            <p className="promo-banner__link">
+              {/* Opens in the same tab (no target), so no new-tab notice needed. */}
+              <a href={DEMANDDNS_URL} onClick={() => logInteraction('outbound-click', { target: 'demanddns-promo' })}>
+                DemandDNS
+              </a>
+            </p>
           </div>
         </div>
       </section>
