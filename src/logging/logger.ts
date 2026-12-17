@@ -154,6 +154,39 @@ export function setGlobalLevel(level: LogLevelName): void {
 const interactionLogger = log.getLogger('ui');
 
 /**
+ * Receives every interaction and page view, whatever the log level (log
+ * levels govern diagnostic output, which production trims to warnings;
+ * analytics must still see every event). Used to forward events to an
+ * analytics service: see `src/analytics/`.
+ */
+export type InteractionListener = (action: string, data?: Record<string, unknown>) => void;
+
+/** Registered interaction listeners. */
+const interactionListeners = new Set<InteractionListener>();
+
+/**
+ * Subscribes to interactions and page views. Returns an unsubscribe
+ * function.
+ */
+export function onInteraction(listener: InteractionListener): () => void {
+  interactionListeners.add(listener);
+  return () => {
+    interactionListeners.delete(listener);
+  };
+}
+
+/** Notifies the listeners; like transports, they must never break the app. */
+function notifyInteraction(action: string, data?: Record<string, unknown>): void {
+  for (const listener of interactionListeners) {
+    try {
+      listener(action, data);
+    } catch {
+      // Swallow listener errors.
+    }
+  }
+}
+
+/**
  * Records a user interaction (clicks, menu toggles, outbound links).
  * Centralized here so components log consistently-shaped events.
  */
@@ -163,9 +196,14 @@ export function logInteraction(action: string, data?: Record<string, unknown>): 
   } else {
     interactionLogger.info(action);
   }
+  notifyInteraction(action, data);
 }
+
+/** Name of the interaction that {@link logPageView} records. */
+export const PAGE_VIEW_ACTION = 'page-view';
 
 /** Records a page view whenever the router navigates to a new path. */
 export function logPageView(path: string): void {
-  interactionLogger.info('page-view', { path });
+  interactionLogger.info(PAGE_VIEW_ACTION, { path });
+  notifyInteraction(PAGE_VIEW_ACTION, { path });
 }
