@@ -85,6 +85,9 @@
 html {
   /* Smooth scrolling for in-page anchor navigation. */
   scroll-behavior: smooth;
+  /* Keep anchor targets and keyboard-focused elements out from under the
+     sticky navbar (WCAG 2.4.11 Focus Not Obscured). */
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -682,6 +685,10 @@ code {
 /* ---- Feature cards ---------------------------------------------------------- */
 
 .feature-grid {
+  /* A <ul> of cards: drop the list chrome, keep the list semantics. */
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 22px;
@@ -1002,18 +1009,24 @@ code {
 }
 
 .footer__links {
+  /* A <ul> of links: drop the list chrome, keep the list semantics. */
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
+/* A real <h2> styled as the column's small uppercase label. */
 .footer__heading {
   font-size: 0.8125rem;
   font-weight: 700;
+  line-height: 1.65;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--color-ink-faint);
-  margin-bottom: 4px;
+  margin: 0 0 12px;
 }
 
 /* ---- Page hero (interior pages) ------------------------------------------------------------ */
@@ -1024,6 +1037,11 @@ code {
 }
 
 .page-hero__title {
+  /* Heading look also when the title is a plain <p> (docs/tutorials). */
+  color: var(--color-ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
   font-size: clamp(2rem, 4.6vw, 2.875rem);
   font-weight: 800;
 }
@@ -1232,14 +1250,6 @@ code {
   box-shadow: var(--shadow-card);
 }
 
-/* Anchored headings land below the sticky navbar. */
-.markdown h1[id],
-.markdown h2[id],
-.markdown h3[id],
-.markdown h4[id] {
-  scroll-margin-top: 88px;
-}
-
 /* ---- Tutorials section ---------------------------------------------------------------------- */
 
 .tutorial-description {
@@ -1321,9 +1331,25 @@ summary:focus-visible {
   outline-color: var(--color-green-bright);
 }
 
-/* The main landmark is focus-able by script only (skip link target). */
+/* The main landmark is focused by script only (skip link target). */
 .app-shell__main:focus {
   outline: none;
+}
+
+/* Page headings receive focus by script after navigation; they are not
+   interactive, so no focus ring. (The tabindex is added only while they
+   hold focus: see focusPageHeading.ts.) */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Scrollable code blocks are keyboard-focusable (so they can be scrolled
+   with the arrow keys). Draw the ring inside the dark panel, in bright
+   green, where it has strong contrast in both themes. */
+.code-block__body:focus-visible,
+.markdown pre:focus-visible {
+  outline: 3px solid var(--color-green-bright);
+  outline-offset: -3px;
 }
 
 /* ---- Animation start/stop button -------------------------------------------------------------- */

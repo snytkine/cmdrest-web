@@ -43,6 +43,31 @@ describe('renderDoc', () => {
     expect(html).toContain('<h1 id="application-introduction"');
   });
 
+  it('gives every heading in a document a unique id, GitHub-style', async () => {
+    // cli-reference.md has several "Syntax" headings.
+    const html = await renderDoc('cli-reference.md');
+    const ids = [...html.matchAll(/<h\d id="([^"]*)"/g)].map((match) => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(expect.arrayContaining(['syntax', 'syntax-1', 'syntax-2']));
+  });
+
+  it('starts heading-id de-duplication afresh for each document', async () => {
+    const first = await renderDoc('index.md');
+    clearDocCache();
+    const again = await renderDoc('index.md');
+    expect(again).toBe(first);
+    expect(again).toContain('<h1 id="application-introduction"');
+  });
+
+  it('makes fenced code blocks focusable, labelled regions', async () => {
+    const html = await renderDoc('cli-reference.md');
+    expect(html).not.toContain('<pre><code');
+    expect(html).toContain('<pre tabindex="0" role="region" aria-label="Code example">');
+    expect(html).toContain(
+      '<pre tabindex="0" role="region" aria-label="Code example: bash"><code class="language-bash">',
+    );
+  });
+
   it('rewrites cross-document links to internal /docs routes', async () => {
     const html = await renderDoc('index.md');
     expect(html).toContain('href="/docs/getting-started"');

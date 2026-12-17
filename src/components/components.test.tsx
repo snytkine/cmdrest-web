@@ -3,7 +3,7 @@
  * FeatureCard, CodeBlock, SectionHeading, TechBackground and Footer.
  */
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { FeatureIcon } from './FeatureIcon';
 import { FeatureCard } from './FeatureCard';
 import { CodeBlock } from './CodeBlock';
@@ -48,6 +48,15 @@ describe('FeatureCard', () => {
     category: 'Performance',
   };
 
+  it('renders as a list item', () => {
+    render(
+      <ul>
+        <FeatureCard feature={feature} />
+      </ul>,
+    );
+    expect(screen.getByRole('listitem')).toBe(screen.getByTestId('feature-sample'));
+  });
+
   it('renders the feature title, description and icon', () => {
     render(<FeatureCard feature={feature} />);
     expect(screen.getByRole('heading', { name: 'Sample Feature' })).toBeInTheDocument();
@@ -57,6 +66,18 @@ describe('FeatureCard', () => {
 });
 
 describe('CodeBlock', () => {
+  it('is a keyboard-focusable region named after its title', () => {
+    render(<CodeBlock title="users-api.test.yaml" code="name: demo" />);
+    const region = screen.getByRole('region', { name: 'users-api.test.yaml' });
+    expect(region.tagName).toBe('PRE');
+    expect(region).toHaveAttribute('tabindex', '0');
+  });
+
+  it('falls back to a generic region name without a title', () => {
+    render(<CodeBlock code="echo hi" />);
+    expect(screen.getByRole('region', { name: 'Code example' })).toHaveAttribute('tabindex', '0');
+  });
+
   it('renders the code content verbatim', () => {
     render(<CodeBlock code={'line one\nline two'} />);
     expect(screen.getByText(/line one/)).toBeInTheDocument();
@@ -103,7 +124,7 @@ describe('Footer', () => {
   it('mentions the open source nature and links to the project resources', () => {
     renderWithRouter(<Footer />);
     expect(screen.getByText(/free and open source/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Source code' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Source code, opens in a new tab' })).toHaveAttribute(
       'href',
       site.links.sourceCode,
     );
@@ -117,6 +138,24 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', '/docs');
   });
 
+  it('groups the project links in a list inside a landmark named by its heading', () => {
+    renderWithRouter(<Footer />);
+    const heading = screen.getByRole('heading', { level: 2, name: 'Project' });
+    const nav = screen.getByRole('navigation', { name: 'Project' });
+    expect(nav).toContainElement(heading);
+    const items = within(nav).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    items.forEach((item) => expect(within(item).getAllByRole('link')).toHaveLength(1));
+  });
+
+  it('tells assistive technology which links open a new tab', () => {
+    renderWithRouter(<Footer />);
+    for (const link of screen.getAllByRole('link')) {
+      const opensNewTab = link.getAttribute('target') === '_blank';
+      expect(link.textContent?.endsWith(', opens in a new tab')).toBe(opensNewTab);
+    }
+  });
+
   it('shows the current year in the copyright notice', () => {
     renderWithRouter(<Footer />);
     expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()}`))).toBeInTheDocument();
@@ -125,7 +164,7 @@ describe('Footer', () => {
   it('logs outbound link clicks', () => {
     const { capture, restore } = captureLogs();
     renderWithRouter(<Footer />);
-    screen.getByRole('link', { name: 'Source code' }).click();
+    screen.getByRole('link', { name: 'Source code, opens in a new tab' }).click();
     expect(
       capture.records.some(
         (record) =>
@@ -142,7 +181,7 @@ describe('Footer', () => {
     // Each entry pairs an accessible link name with the target suffix
     // its click handler is expected to report.
     const links: ReadonlyArray<[RegExp | string, string]> = [
-      ['GitHub', 'footer-github'],
+      ['GitHub, opens in a new tab', 'footer-github'],
       [/Releases/, 'footer-releases'],
       ['Documentation', 'footer-docs'],
     ];

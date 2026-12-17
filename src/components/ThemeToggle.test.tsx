@@ -12,14 +12,15 @@ describe('ThemeToggle', () => {
     render(<ThemeToggle theme="light" onToggle={vi.fn()} />);
     const toggle = screen.getByRole('switch', { name: 'Dark mode' });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
-    expect(toggle).toHaveAttribute('title', 'Switch to dark mode');
+    // No title: it would be read on top of the name and state.
+    expect(toggle).not.toHaveAttribute('title');
   });
 
   it('is a checked switch in dark mode', () => {
     render(<ThemeToggle theme="dark" onToggle={vi.fn()} />);
     const toggle = screen.getByRole('switch', { name: 'Dark mode' });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
-    expect(toggle).toHaveAttribute('title', 'Switch to light mode');
+    expect(toggle).not.toHaveAttribute('title');
   });
 
   it('calls onToggle when clicked', async () => {

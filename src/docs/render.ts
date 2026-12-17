@@ -46,6 +46,50 @@ function headingId(rawText: string): string {
 }
 
 /**
+ * Heading ids already handed out in the document being rendered. Reset
+ * by {@link renderMarkdown} before each document; rendering is
+ * synchronous, so documents never share it.
+ */
+const usedHeadingIds = new Set<string>();
+
+/**
+ * Returns a heading id that is unique within the document: the first
+ * "Syntax" heading gets `syntax`, later ones `syntax-1`, `syntax-2`, ...
+ * (GitHub's scheme, so links written against GitHub's rendering of the
+ * markdown keep working). Duplicate ids are invalid HTML and make every
+ * anchor link land on the first heading.
+ */
+function uniqueHeadingId(rawText: string): string {
+  const base = headingId(rawText);
+  let id = base;
+  for (let suffix = 1; usedHeadingIds.has(id); suffix += 1) {
+    id = `${base}-${suffix}`;
+  }
+  usedHeadingIds.add(id);
+  return id;
+}
+
+/**
+ * Makes fenced code blocks reachable from the keyboard: a `<pre>` that
+ * scrolls horizontally cannot otherwise be scrolled without a mouse
+ * (WCAG 2.1.1; axe rule `scrollable-region-focusable`). Each block
+ * becomes a focusable, labelled region, named after its language when
+ * the fence declares one.
+ */
+function makeCodeBlocksFocusable(html: string): string {
+  return html.replace(
+    /<pre><code(?: class="language-([^"]+)")?>/g,
+    (match: string, language: string | undefined) => {
+      const label = language === undefined ? 'Code example' : `Code example: ${language}`;
+      return match.replace(
+        '<pre>',
+        `<pre tabindex="0" role="region" aria-label="${escapeAttribute(label)}">`,
+      );
+    },
+  );
+}
+
+/**
  * Rewrites a markdown href for the website:
  * - `other-doc.md(#anchor)` becomes the internal route `/docs/<slug>(#anchor)`,
  * - everything else (external URLs, in-page `#anchors`) is kept as-is.
@@ -67,7 +111,7 @@ const markdown = new Marked({
   renderer: {
     heading({ tokens, depth, text }: Tokens.Heading): string {
       const inner = this.parser.parseInline(tokens);
-      return `<h${depth} id="${headingId(text)}">${inner}</h${depth}>\n`;
+      return `<h${depth} id="${uniqueHeadingId(text)}">${inner}</h${depth}>\n`;
     },
     link({ href, title, tokens }: Tokens.Link): string {
       const inner = this.parser.parseInline(tokens);
@@ -88,6 +132,12 @@ const markdown = new Marked({
     },
   },
 });
+
+/** Renders a markdown document to the website's HTML. */
+function renderMarkdown(raw: string): string {
+  usedHeadingIds.clear();
+  return makeCodeBlocksFocusable(markdown.parse(raw, { async: false }));
+}
 
 /**
  * Per-session render cache: markdown file name → rendered HTML.
@@ -113,7 +163,7 @@ export async function renderDoc(file: string): Promise<string> {
     throw new Error(`Unknown documentation file: ${file}`);
   }
   const raw = await load();
-  const html = markdown.parse(raw, { async: false });
+  const html = renderMarkdown(raw);
   renderedDocs.set(file, html);
   return html;
 }

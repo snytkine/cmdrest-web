@@ -39,11 +39,12 @@ export function FeaturesPage(): React.JSX.Element {
                 {/* Badge with the number of features in this category. */}
                 <span className="feature-category__count">{categoryFeatures.length}</span>
               </h2>
-              <div className="feature-grid">
+              {/* role="list": Safari drops list semantics when list-style is none. */}
+              <ul className="feature-grid" role="list">
                 {categoryFeatures.map((feature) => (
                   <FeatureCard key={feature.id} feature={feature} />
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>

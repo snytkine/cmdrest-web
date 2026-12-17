@@ -15,7 +15,7 @@ import { DocExamplesPage } from './DocExamplesPage';
 import { TutorialsComingSoon, TutorialsPage } from './TutorialsPage';
 import { TutorialArticlePage } from './TutorialArticlePage';
 import { NotFoundPage } from './NotFoundPage';
-import { features, getHighlightedFeatures } from '../content/features';
+import { features, getHighlightedFeatures, groupFeaturesByCategory } from '../content/features';
 import { downloadTargets } from '../content/downloads';
 import { site } from '../content/site';
 import { docNavItems, firstDocPage } from '../docs/config';
@@ -134,6 +134,15 @@ describe('FeaturesPage', () => {
     for (const feature of features) {
       expect(screen.getByTestId(`feature-${feature.id}`)).toBeInTheDocument();
     }
+  });
+
+  it('lists the features of each category as a list', () => {
+    renderWithRouter(<FeaturesPage />);
+    const lists = screen.getAllByRole('list');
+    expect(lists).toHaveLength(groupFeaturesByCategory().size);
+    const items = lists.flatMap((list) => [...list.children]);
+    expect(items).toHaveLength(features.length);
+    items.forEach((item) => expect(item.tagName).toBe('LI'));
   });
 
   it('renders one section heading per category with a count badge', () => {
@@ -272,7 +281,7 @@ describe('TutorialsPage', () => {
 
   it('omits the sidebar navigation while there are no tutorials', () => {
     renderWithRouter(<TutorialsPage />);
-    expect(screen.getByRole('heading', { name: 'Tutorials' })).toBeInTheDocument();
+    expect(screen.getByText('Tutorials', { selector: '.page-hero__title' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary', { name: 'Tutorial pages' })).toBeNull();
   });
 });

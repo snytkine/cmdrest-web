@@ -18,7 +18,8 @@ export function DocsPage(): React.JSX.Element {
     <>
       <section className="page-hero">
         <div className="container">
-          <h1 className="page-hero__title">Documentation</h1>
+          {/* Not a heading: each article supplies the page's single <h1>. */}
+          <p className="page-hero__title">Documentation</p>
           <p className="page-hero__lede">
             Everything you need to write your first suite — and your five-hundredth.
           </p>

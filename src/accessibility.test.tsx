@@ -93,9 +93,10 @@ describe('automated WCAG checks (axe-core)', () => {
 });
 
 describe('page structure', () => {
-  it.each(ROUTES)('the %s page has a top-level heading, a main landmark and a labelled primary nav', (_name, path) => {
+  it.each(ROUTES)('the %s page has exactly one top-level heading, a main landmark and a labelled primary nav', async (_name, path) => {
     renderWithRouter(<App />, path);
-    expect(screen.getAllByRole('heading', { level: 1 }).length).toBeGreaterThanOrEqual(1);
+    // findAll: docs articles (which carry the <h1>) render asynchronously.
+    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
@@ -147,6 +148,24 @@ describe('skip link', () => {
     await user.tab();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('makes main focusable only while it holds focus', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<App />);
+    const main = screen.getByRole('main');
+    // Not focusable as rendered: scanners see a plain landmark, and mouse
+    // clicks on its text do not pull focus onto it.
+    expect(main).not.toHaveAttribute('tabindex');
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(main).toHaveFocus();
+    expect(main).toHaveAttribute('tabindex', '-1');
+    // Tabbing on continues inside main and drops the temporary tabindex.
+    await user.tab();
+    expect(main).not.toHaveFocus();
+    expect(main).toContainElement(document.activeElement as HTMLElement);
+    await waitFor(() => expect(main).not.toHaveAttribute('tabindex'));
   });
 });
 
@@ -313,5 +332,22 @@ describe('console control', () => {
     renderWithRouter(<App />);
     act(() => window.cmdrestMatrix?.stop());
     expect(screen.getByRole('button', { name: 'Start animation' })).toBeInTheDocument();
+  });
+});
+
+describe('focus on demand', () => {
+  it('keeps main focusable when focus leaves only because the window lost it', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<App />);
+    const main = screen.getByRole('main');
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(main).toHaveAttribute('tabindex', '-1');
+    // Switching to another window blurs main but leaves it the active
+    // element (it regains focus on return), so it must stay focusable.
+    fireEvent.blur(main);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(main).toHaveFocus();
+    expect(main).toHaveAttribute('tabindex', '-1');
   });
 });

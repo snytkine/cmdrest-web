@@ -11,6 +11,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getDocPage } from '../docs/config';
 import { renderDoc } from '../docs/render';
 import { DocToolbar } from '../components/DocToolbar';
+import { focusPageHeadingIfOnMain } from '../components/focusPageHeading';
 import { NotFoundPage } from './NotFoundPage';
 import { getLogger } from '../logging';
 
@@ -50,6 +51,14 @@ export function DocArticlePage({ slug }: DocArticlePageProps): React.JSX.Element
       active = false;
     };
   }, [page]);
+
+  // After a navigation focus waits on <main> while the article loads;
+  // hand it on to the article's heading once that is rendered.
+  useEffect(() => {
+    if (html !== null) {
+      focusPageHeadingIfOnMain();
+    }
+  }, [html]);
 
   // Once the content is on the page, honour a #fragment in the URL.
   useEffect(() => {
