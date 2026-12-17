@@ -34,7 +34,7 @@ export function TutorialsPage(): React.JSX.Element {
           </div>
         ) : (
           <div className="container docs-layout">
-            <aside className="docs-nav" aria-label="Tutorial pages">
+            <nav className="docs-nav" aria-label="Tutorial pages">
               {tutorialPages.map((page, index) => (
                 <NavLink
                   key={page.slug}
@@ -48,7 +48,7 @@ export function TutorialsPage(): React.JSX.Element {
                   {page.title}
                 </NavLink>
               ))}
-            </aside>
+            </nav>
             <div className="docs-content">
               <Outlet />
             </div>

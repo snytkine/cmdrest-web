@@ -869,9 +869,12 @@ code {
 /* Styled structurally (not by class) so the same markup works whether the
    notice is hand-written JSX (DownloadPage) or a bare `<div class="notice">`
    of plain paragraphs and fenced code blocks embedded in a docs markdown
-   file and rendered through marked. */
-.notice > p:first-child {
+   file and rendered through marked. Hand-written notices use a real
+   heading (.notice__title) for the title line instead of a <p>. */
+.notice > p:first-child,
+.notice > .notice__title {
   color: var(--color-amber);
+  line-height: 1.65;
   font-size: 0.9375rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -1124,15 +1127,42 @@ code {
   color: var(--color-green);
 }
 
-.doc-toolbar__link:hover:not(:disabled) {
+.doc-toolbar__link:hover:not([aria-disabled='true']) {
   transform: translateY(-1px);
   border-color: var(--color-ink-faint);
   box-shadow: var(--shadow-card-hover);
 }
 
-.doc-toolbar__link:disabled {
+.doc-toolbar__link[aria-disabled='true'] {
   opacity: 0.6;
   cursor: progress;
+}
+
+/* Outcome of the last export, on its own row under the buttons. */
+.doc-toolbar__status {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--color-ink-soft);
+}
+
+/* Empty: take no space (absolute boxes skip the flex gap) but stay
+   rendered, so screen readers still announce text added later. */
+.doc-toolbar__status:empty {
+  position: absolute;
+}
+
+/* Docs article that failed to load. */
+.docs-error {
+  background: var(--color-amber-soft);
+  border: 1px solid var(--color-amber-line);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+}
+
+.docs-error p {
+  margin: 0;
 }
 
 @media (max-width: 900px) {

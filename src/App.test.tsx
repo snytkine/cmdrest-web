@@ -126,7 +126,7 @@ describe('App routing', () => {
 
   it('shows the 404 page for the removed macOS install tutorial', () => {
     renderWithRouter(<App />, '/tutorials/download-and-install');
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 
   it('navigates to the Tutorials page through the navbar', async () => {
@@ -139,7 +139,7 @@ describe('App routing', () => {
 
   it('shows the 404 page for unknown paths', () => {
     renderWithRouter(<App />, '/no-such-page');
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 
   it('logs a page view on initial render and on navigation', async () => {

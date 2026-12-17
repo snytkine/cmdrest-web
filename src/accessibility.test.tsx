@@ -18,7 +18,8 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { navItems } from './content/site';
-import { titleForPath } from './content/pageTitle';
+import { NOT_FOUND_TITLE, titleForPath } from './content/pageTitle';
+import { docNavItems } from './docs/config';
 import { renderWithRouter } from './test/helpers';
 // Raw file contents, bundled by Vite (no Node APIs needed).
 import css from './styles/global.css?raw';
@@ -174,7 +175,26 @@ describe('page titles', () => {
     expect(titleForPath('/')).toMatch(/CmdRest/);
     const titles = navItems.map((item) => titleForPath(item.path));
     expect(new Set(titles).size).toBe(titles.length);
-    expect(titleForPath('/docs/hooks')).toBe(titleForPath('/docs'));
+    expect(titleForPath('/features')).toBe('Features · CmdRest');
+  });
+
+  it('titles each docs page after the page itself', () => {
+    expect(titleForPath('/docs')).toBe('Introduction · Docs · CmdRest');
+    expect(titleForPath('/docs/assertions')).toBe('Assertions · Docs · CmdRest');
+    expect(titleForPath('/docs/examples')).toBe('Examples · Docs · CmdRest');
+    const docTitles = docNavItems.map((item) => titleForPath(item.path));
+    expect(new Set(docTitles).size).toBe(docTitles.length);
+  });
+
+  it('titles the tutorials index while there are no tutorials', () => {
+    expect(titleForPath('/tutorials')).toBe('Tutorials · CmdRest');
+  });
+
+  it('titles every path that shows the 404 page as "Page not found"', () => {
+    for (const path of ['/no-such-page', '/docs/no-such-doc', '/tutorials/download-and-install', '/features/extra', '/docs/assertions/extra']) {
+      expect(titleForPath(path)).toBe(NOT_FOUND_TITLE);
+    }
+    expect(titleForPath('/features/')).toBe('Features · CmdRest');
   });
 
   it('updates document.title on navigation', async () => {

@@ -83,6 +83,39 @@ describe('DocToolbar', () => {
     restore();
   });
 
+  it('tells screen readers that Markdown opens a new tab', () => {
+    render(<DocToolbar slug="assertions" file="assertions.md" title="Assertions" articleRef={articleRef()} />);
+    expect(screen.getByRole('button', { name: 'Markdown, opens in a new tab' })).toBeInTheDocument();
+  });
+
+  it('keeps an (initially empty) status region rendered for announcements', () => {
+    render(<DocToolbar slug="assertions" file="assertions.md" title="Assertions" articleRef={articleRef()} />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('reports a failed PDF export in the status line', async () => {
+    const { restore } = captureLogs();
+    createdPdf.getBlob.mockImplementation(() => Promise.reject(new Error('boom')));
+    render(<DocToolbar slug="templating" file="templating.md" title="Templating" articleRef={articleRef()} />);
+    screen.getByRole('button', { name: /^pdf$/i }).click();
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(/PDF could not be created/);
+    });
+    restore();
+  });
+
+  it('reports a Markdown source that cannot be loaded in the status line', async () => {
+    const { restore } = captureLogs();
+    // Unknown file: getDocSource rejects.
+    render(<DocToolbar slug="missing" file="missing.md" title="Missing" articleRef={articleRef()} />);
+    screen.getByRole('button', { name: /markdown/i }).click();
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(/Markdown source could not be opened/);
+    });
+    expect(window.open).not.toHaveBeenCalled();
+    restore();
+  });
+
   it('lazily generates a selectable-text PDF and downloads it named after the slug', async () => {
     const { capture, restore } = captureLogs();
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
@@ -145,13 +178,16 @@ describe('DocToolbar', () => {
     render(<DocToolbar slug="templating" file="templating.md" title="Templating" articleRef={articleRef()} />);
     screen.getByRole('button', { name: /^pdf$/i }).click();
 
+    // aria-disabled (not disabled), so keyboard focus stays on the button.
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /generating/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /generating/i })).toHaveAttribute('aria-disabled', 'true');
     });
+    expect(screen.getByRole('button', { name: /generating/i })).not.toBeDisabled();
 
     finishBlob();
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /^pdf$/i })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: /^pdf$/i })).toHaveAttribute('aria-disabled', 'false');
     });
+    expect(screen.getByRole('status')).toHaveTextContent('PDF downloaded as templating.pdf.');
   });
 });

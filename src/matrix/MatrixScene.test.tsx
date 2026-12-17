@@ -55,10 +55,11 @@ afterEach(() => {
 });
 
 describe('MatrixScene', () => {
-  it('renders an accessible canvas and draws frames on it', () => {
+  it('renders a decorative canvas, hidden from assistive technology, and draws frames on it', () => {
     render(<MatrixScene />);
     const canvas = screen.getByTestId('matrix-scene');
-    expect(canvas).toHaveAccessibleName(/binary rain forming the words CmdRest and Test/i);
+    expect(canvas).toHaveAttribute('aria-hidden', 'true');
+    expect(canvas).not.toHaveAttribute('role');
     // The mount warm-up alone paints many characters.
     expect(fakeContext.fillText).toHaveBeenCalled();
     expect(fakeContext.fillRect).toHaveBeenCalled();

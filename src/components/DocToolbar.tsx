@@ -9,6 +9,10 @@
  *   article client-side with pdfmake + html-to-pdfmake, both loaded lazily
  *   (only when the button is clicked) so they never weigh down the main
  *   bundle.
+ *
+ * Outcomes are reported in a status line next to the buttons, which
+ * screen readers announce (WCAG 4.1.3 Status Messages): a finished PDF,
+ * or a failure that would otherwise go unnoticed.
  */
 import { useState } from 'react';
 import { getDocSource } from '../docs/render';
@@ -60,14 +64,19 @@ function downloadBlob(blob: Blob, filename: string): void {
 /** Export links (Markdown source + PDF) for a documentation page. */
 export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): React.JSX.Element {
   const [generating, setGenerating] = useState(false);
+  // Last action's outcome, shown and announced in the status line.
+  const [status, setStatus] = useState('');
 
   /** Opens the raw markdown source in a new browser tab. */
   const handleMarkdown = async (): Promise<void> => {
     logInteraction('doc-export-click', { format: 'markdown', slug });
+    setStatus('');
     try {
       const raw = await getDocSource(file);
       const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
+      // With 'noopener' window.open always returns null, so a blocked
+      // popup cannot be detected here; the button says it opens a new tab.
       window.open(url, '_blank', 'noopener');
       // Give the new tab time to load before releasing the object URL.
       setTimeout(() => {
@@ -75,6 +84,7 @@ export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): 
       }, 60_000);
     } catch (error: unknown) {
       getLogger('docs').error('doc-markdown-open-failed', { file, error: String(error) });
+      setStatus('Sorry, the Markdown source could not be opened. Please try again.');
     }
   };
 
@@ -85,6 +95,7 @@ export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): 
       return;
     }
     logInteraction('doc-export-click', { format: 'pdf', slug });
+    setStatus('');
     setGenerating(true);
     try {
       // Lazy-loaded so pdfmake (+ fonts) and html-to-pdfmake stay out of
@@ -124,8 +135,10 @@ export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): 
         })
         .getBlob();
       downloadBlob(blob, `${slug}.pdf`);
+      setStatus(`PDF downloaded as ${slug}.pdf.`);
     } catch (error: unknown) {
       getLogger('docs').error('doc-pdf-export-failed', { slug, error: String(error) });
+      setStatus('Sorry, the PDF could not be created. Please try again.');
     } finally {
       setGenerating(false);
     }
@@ -146,6 +159,7 @@ export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): 
           <path d="M9 13v5l2-2 2 2v-5" />
         </ToolbarIcon>
         Markdown
+        <span className="sr-only">, opens in a new tab</span>
       </button>
       <button
         type="button"
@@ -153,8 +167,9 @@ export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): 
         onClick={() => {
           void handlePdf();
         }}
-        disabled={generating}
-        aria-busy={generating}
+        // aria-disabled, not disabled: a disabled button drops keyboard
+        // focus; handlePdf already ignores clicks while generating.
+        aria-disabled={generating}
       >
         <ToolbarIcon>
           <path d="M12 3v10m0 0-3.5-3.5M12 13l3.5-3.5" />
@@ -162,6 +177,10 @@ export function DocToolbar({ slug, file, title, articleRef }: DocToolbarProps): 
         </ToolbarIcon>
         {generating ? 'Generating…' : 'PDF'}
       </button>
+      {/* Always rendered, so screen readers pick up changes to its text. */}
+      <p className="doc-toolbar__status" role="status">
+        {status}
+      </p>
     </div>
   );
 }

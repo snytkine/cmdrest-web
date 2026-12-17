@@ -272,8 +272,10 @@ export function MatrixScene({
         ref={canvasRef}
         className="matrix-scene"
         data-testid="matrix-scene"
-        role="img"
-        aria-label="Decorative animation of binary rain forming the words CmdRest and Test."
+        // Purely decorative (the words it forms repeat the brand name), so
+        // hidden from assistive technology. The canvas click is a mouse
+        // shortcut only: the start/stop button is the accessible control.
+        aria-hidden="true"
         onClick={handleToggle}
       />
       {settings.toggleButton.enabled && (

@@ -28,7 +28,7 @@ export function DocsPage(): React.JSX.Element {
 
       <section className="section section--tight">
         <div className="container docs-layout">
-          <aside className="docs-nav" aria-label="Documentation pages">
+          <nav className="docs-nav" aria-label="Documentation pages">
             {docNavItems.map((item) => (
               <NavLink
                 key={item.path}
@@ -42,7 +42,7 @@ export function DocsPage(): React.JSX.Element {
                 {item.title}
               </NavLink>
             ))}
-          </aside>
+          </nav>
           <div className="docs-content">
             <Outlet />
           </div>
