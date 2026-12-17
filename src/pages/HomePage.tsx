@@ -143,8 +143,8 @@ export function HomePage(): React.JSX.Element {
               Need a DNS server for your network?
             </h2>
             <p className="promo-banner__text">
-              We created a full features DNS server for macOS and Windows. Easy to use GUI, easy
-              installation, support for local zones and custom DNS Block Lists
+              We created a full-featured DNS server for macOS and Windows. Easy to use GUI, easy
+              installation, support for local zones and custom DNS Block Lists.
             </p>
             <p className="promo-banner__link">
               {/* Opens in the same tab (no target), so no new-tab notice needed. */}
