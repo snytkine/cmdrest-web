@@ -1,10 +1,29 @@
 /**
  * Site footer: brand blurb (with the open-source note) and a column of
  * project links — source code, releases and the documentation section.
+ *
+ * Accessibility: the link column is a navigation landmark named by its
+ * visible "Project" heading, and its links are a list (so screen readers
+ * announce how many there are). Links that open a new tab say so in
+ * their accessible name.
  */
 import { Link } from 'react-router-dom';
 import { site } from '../content/site';
 import { logInteraction } from '../logging';
+
+/** Id of the link column's heading, which also names its landmark. */
+const LINKS_HEADING_ID = 'footer-project-links';
+
+/**
+ * Visually hidden suffix for links with `target="_blank"` (WCAG 3.2.5).
+ * Starts with a comma, not a space: accessible-name computation drops
+ * leading whitespace inside the span, which would run the words together
+ * ("GitHubopens..."), and a space outside it would show before the
+ * sentence's full stop.
+ */
+function NewTabNotice(): React.JSX.Element {
+  return <span className="sr-only">, opens in a new tab</span>;
+}
 
 /** The site-wide footer. */
 export function Footer(): React.JSX.Element {
@@ -25,21 +44,34 @@ export function Footer(): React.JSX.Element {
             {site.name} is a free and open source project. The full source code is available on{' '}
             <a href={site.links.sourceCode} target="_blank" rel="noreferrer" onClick={() => handleClick('github')}>
               GitHub
+              <NewTabNotice />
             </a>
             . © {year} {site.name}.
           </p>
         </div>
-        <nav className="footer__links" aria-label="Project links">
-          <span className="footer__heading">Project</span>
-          <a href={site.links.sourceCode} target="_blank" rel="noreferrer" onClick={() => handleClick('source')}>
-            Source code
-          </a>
-          <a href={site.links.releases} rel="noreferrer" onClick={() => handleClick('releases')}>
-            Releases &amp; downloads
-          </a>
-          <Link to="/docs" onClick={() => handleClick('docs')}>
-            Documentation
-          </Link>
+        <nav className="footer__nav" aria-labelledby={LINKS_HEADING_ID}>
+          <h2 className="footer__heading" id={LINKS_HEADING_ID}>
+            Project
+          </h2>
+          {/* role="list": Safari drops list semantics when list-style is none. */}
+          <ul className="footer__links" role="list">
+            <li>
+              <a href={site.links.sourceCode} target="_blank" rel="noreferrer" onClick={() => handleClick('source')}>
+                Source code
+                <NewTabNotice />
+              </a>
+            </li>
+            <li>
+              <a href={site.links.releases} rel="noreferrer" onClick={() => handleClick('releases')}>
+                Releases &amp; downloads
+              </a>
+            </li>
+            <li>
+              <Link to="/docs" onClick={() => handleClick('docs')}>
+                Documentation
+              </Link>
+            </li>
+          </ul>
         </nav>
       </div>
     </footer>

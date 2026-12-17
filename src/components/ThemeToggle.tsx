@@ -26,8 +26,10 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps): React.JSX.El
         className="switch"
         role="switch"
         aria-checked={dark}
+        // No `title`: screen readers would read it on top of the name and
+        // state ("Dark mode, switch, off"); the sun/moon glyphs show the
+        // switch's meaning visually.
         aria-label="Dark mode"
-        title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
         onClick={onToggle}
       >
         <span className="switch__knob" />

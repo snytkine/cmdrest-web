@@ -67,11 +67,12 @@ export function HomePage(): React.JSX.Element {
             title="Everything an API test runner should be"
             lede="Declarative YAML suites, native-binary speed and reports you will actually want to share."
           />
-          <div className="feature-grid">
+          {/* role="list": Safari drops list semantics when list-style is none. */}
+          <ul className="feature-grid" role="list">
             {getHighlightedFeatures().map((feature) => (
               <FeatureCard key={feature.id} feature={feature} />
             ))}
-          </div>
+          </ul>
           <p style={{ textAlign: 'center', marginTop: 36 }}>
             <Link to="/features" onClick={() => handleCta('all-features')}>
               See all features →

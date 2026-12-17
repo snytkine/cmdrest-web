@@ -11,6 +11,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getDocPage } from '../docs/config';
 import { renderDoc } from '../docs/render';
 import { DocToolbar } from '../components/DocToolbar';
+import { focusPageHeadingIfOnMain } from '../components/focusPageHeading';
 import { NotFoundPage } from './NotFoundPage';
 import { getLogger } from '../logging';
 
@@ -27,6 +28,9 @@ export function DocArticlePage({ slug }: DocArticlePageProps): React.JSX.Element
   const location = useLocation();
   const page = getDocPage(slug ?? params.slug ?? '');
   const [html, setHtml] = useState<string | null>(null);
+  // Set when the document could not be loaded (e.g. its chunk failed to
+  // download): shown to the visitor instead of an endless "Loading…".
+  const [failed, setFailed] = useState(false);
   // Target for the PDF export in the toolbar (the rendered article element).
   const articleRef = useRef<HTMLElement>(null);
 
@@ -37,6 +41,7 @@ export function DocArticlePage({ slug }: DocArticlePageProps): React.JSX.Element
     }
     let active = true;
     setHtml(null);
+    setFailed(false);
     renderDoc(page.file)
       .then((rendered) => {
         if (active) {
@@ -45,11 +50,22 @@ export function DocArticlePage({ slug }: DocArticlePageProps): React.JSX.Element
       })
       .catch((error: unknown) => {
         getLogger('docs').error('doc-render-failed', { file: page.file, error: String(error) });
+        if (active) {
+          setFailed(true);
+        }
       });
     return () => {
       active = false;
     };
   }, [page]);
+
+  // After a navigation focus waits on <main> while the article loads;
+  // hand it on to the article's heading once that is rendered.
+  useEffect(() => {
+    if (html !== null) {
+      focusPageHeadingIfOnMain();
+    }
+  }, [html]);
 
   // Once the content is on the page, honour a #fragment in the URL.
   useEffect(() => {
@@ -75,6 +91,19 @@ export function DocArticlePage({ slug }: DocArticlePageProps): React.JSX.Element
       navigate(href);
     }
   };
+
+  if (failed) {
+    return (
+      // role="alert": announced as soon as it appears (WCAG 4.1.3).
+      <div className="docs-error" role="alert">
+        <p>
+          Sorry, “{page.title}” could not be loaded. Check your connection and{' '}
+          {/* A full reload (not a router link) re-fetches the document. */}
+          <a href={location.pathname}>reload the page</a>.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>

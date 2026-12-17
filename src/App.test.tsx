@@ -4,7 +4,7 @@
  * layout chrome, page-view logging and scroll restoration on navigation.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { renderWithRouter, captureLogs } from './test/helpers';
@@ -35,6 +35,38 @@ let restoreLogs: (() => void) | undefined;
 afterEach(() => {
   restoreLogs?.();
   restoreLogs = undefined;
+});
+
+describe('focus after navigation', () => {
+  it('leaves focus alone on the initial page load', () => {
+    renderWithRouter(<App />);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('moves focus to the new page\'s heading after navigating', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<App />);
+    await user.click(screen.getByRole('link', { name: 'Features' }));
+    finishPageTransition();
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveTextContent(/Every feature, built for speed/);
+    expect(heading).toHaveFocus();
+    // Focusable by script only, so it never joins the tab order...
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    // ...and only until focus moves on.
+    await user.tab();
+    await waitFor(() => expect(heading).not.toHaveAttribute('tabindex'));
+  });
+
+  it('hands focus to a docs article heading once the article has loaded', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<App />, '/docs/examples');
+    await user.click(screen.getByRole('link', { name: 'CLI Reference' }));
+    // The article loads asynchronously; focus waits on <main> meanwhile,
+    // then moves to the article's <h1>.
+    await screen.findByTestId('doc-cli-reference');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
 });
 
 describe('App routing', () => {
@@ -70,7 +102,7 @@ describe('App routing', () => {
 
   it('renders the docs section at /docs with the introduction document', async () => {
     renderWithRouter(<App />, '/docs');
-    expect(screen.getByRole('heading', { name: 'Documentation' })).toBeInTheDocument();
+    expect(screen.getByText('Documentation', { selector: '.page-hero__title' })).toBeInTheDocument();
     // The index route loads and renders the first configured document.
     expect(await screen.findByTestId('doc-introduction')).toBeInTheDocument();
   });
@@ -87,14 +119,14 @@ describe('App routing', () => {
 
   it('renders the tutorials section at /tutorials with a coming-soon notice', () => {
     renderWithRouter(<App />, '/tutorials');
-    expect(screen.getByRole('heading', { name: 'Tutorials' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tutorials coming soon' })).toBeInTheDocument();
     // No tutorials are configured, so the index route shows the placeholder.
     expect(screen.getByTestId('tutorials-coming-soon')).toBeInTheDocument();
   });
 
   it('shows the 404 page for the removed macOS install tutorial', () => {
     renderWithRouter(<App />, '/tutorials/download-and-install');
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 
   it('navigates to the Tutorials page through the navbar', async () => {
@@ -102,12 +134,12 @@ describe('App routing', () => {
     renderWithRouter(<App />);
     await user.click(screen.getByRole('link', { name: 'Tutorials' }));
     finishPageTransition();
-    expect(screen.getByRole('heading', { name: 'Tutorials' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tutorials coming soon' })).toBeInTheDocument();
   });
 
   it('shows the 404 page for unknown paths', () => {
     renderWithRouter(<App />, '/no-such-page');
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 
   it('logs a page view on initial render and on navigation', async () => {

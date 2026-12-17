@@ -7,8 +7,15 @@
  * hamburger button into a dropdown panel; the theme switch stays in the
  * bar. Menu toggles, theme changes and outbound clicks are logged
  * through the site's logging framework.
+ *
+ * Mobile menu keyboard behavior: the dropdown comes before the hamburger
+ * button in the DOM (it sits left of the bar's actions on desktop), so
+ * opening it moves focus to its first link: otherwise Tab would skip
+ * from the button straight past the open menu into the page. Escape
+ * closes the menu and returns focus to the button; focus leaving the
+ * navbar, or a click outside it, closes the menu too.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { navItems, site } from '../content/site';
 import { logInteraction } from '../logging';
@@ -39,20 +46,54 @@ export function NavBar(): React.JSX.Element {
   // Whether the mobile dropdown menu is currently open.
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // Escape closes the open mobile menu (WCAG keyboard operability).
+  // While the mobile menu is open: Escape closes it (focus returns to the
+  // hamburger button if it was inside the menu, so it is not lost when
+  // the menu hides), and a click outside the navbar closes it.
   useEffect(() => {
     if (!menuOpen) {
       return undefined;
     }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        if (navRef.current?.contains(document.activeElement) === true) {
+          toggleRef.current?.focus();
+        }
+        setMenuOpen(false);
+      }
+    };
+    const onPointerDown = (event: PointerEvent): void => {
+      if (!(event.target instanceof Node) || headerRef.current?.contains(event.target) !== true) {
         setMenuOpen(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [menuOpen]);
+
+  // Opening the menu moves focus to its first link (see the file comment).
+  useEffect(() => {
+    if (menuOpen) {
+      navRef.current?.querySelector<HTMLElement>('a')?.focus();
+    }
+  }, [menuOpen]);
+
+  /** Closes the menu once keyboard focus moves outside the navbar. */
+  const handleBlur = (event: React.FocusEvent<HTMLElement>): void => {
+    const next = event.relatedTarget;
+    // relatedTarget is null when focus leaves the window or lands on
+    // nothing focusable; outside clicks are handled by onPointerDown.
+    if (menuOpen && next instanceof Node && headerRef.current?.contains(next) !== true) {
+      setMenuOpen(false);
+    }
+  };
 
   /** Toggles the mobile menu and logs the interaction. */
   const handleToggle = (): void => {
@@ -75,7 +116,7 @@ export function NavBar(): React.JSX.Element {
   };
 
   return (
-    <header className="navbar">
+    <header className="navbar" ref={headerRef} onBlur={handleBlur}>
       <div className="container navbar__inner">
         <Link to="/" className="navbar__brand" onClick={() => handleNavigate('brand')}>
           <LogoMark />
@@ -84,6 +125,7 @@ export function NavBar(): React.JSX.Element {
 
         <nav
           id="primary-navigation"
+          ref={navRef}
           className={`navbar__links${menuOpen ? ' navbar__links--open' : ''}`}
           aria-label="Primary"
         >
@@ -119,6 +161,7 @@ export function NavBar(): React.JSX.Element {
           {/* Hamburger toggle — only visible on small screens (CSS). */}
           <button
             type="button"
+            ref={toggleRef}
             className="navbar__toggle"
             aria-expanded={menuOpen}
             aria-controls="primary-navigation"

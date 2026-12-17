@@ -18,7 +18,8 @@ export function DocsPage(): React.JSX.Element {
     <>
       <section className="page-hero">
         <div className="container">
-          <h1 className="page-hero__title">Documentation</h1>
+          {/* Not a heading: each article supplies the page's single <h1>. */}
+          <p className="page-hero__title">Documentation</p>
           <p className="page-hero__lede">
             Everything you need to write your first suite — and your five-hundredth.
           </p>
@@ -27,7 +28,7 @@ export function DocsPage(): React.JSX.Element {
 
       <section className="section section--tight">
         <div className="container docs-layout">
-          <aside className="docs-nav" aria-label="Documentation pages">
+          <nav className="docs-nav" aria-label="Documentation pages">
             {docNavItems.map((item) => (
               <NavLink
                 key={item.path}
@@ -41,7 +42,7 @@ export function DocsPage(): React.JSX.Element {
                 {item.title}
               </NavLink>
             ))}
-          </aside>
+          </nav>
           <div className="docs-content">
             <Outlet />
           </div>

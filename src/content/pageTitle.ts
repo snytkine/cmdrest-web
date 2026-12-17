@@ -1,16 +1,58 @@
 /**
  * Document titles per route, so every page has a distinct, descriptive
- * `<title>` (WCAG 2.4.2 Page Titled). Titles come from the navigation
- * items, so a new page added to `navItems` is covered automatically.
+ * `<title>` (WCAG 2.4.2 Page Titled):
+ *
+ * - top-level pages: "Features · CmdRest" (from the navigation items, so
+ *   a new page added to `navItems` is covered automatically),
+ * - docs and tutorial pages: "Assertions · Docs · CmdRest" (the section
+ *   index shows its first page, and is titled after it),
+ * - anything the router answers with the 404 page: "Page not found · CmdRest".
  */
 import { navItems, site } from './site';
+import { EXAMPLES_SLUG, firstDocPage, getDocPage } from '../docs/config';
+import { firstTutorialPage, getTutorialPage } from '../tutorials/config';
 
-/** Title of the home page (and fallback for unknown routes); matches index.html. */
+/** Title of the home page; matches index.html. */
 const DEFAULT_TITLE = 'CmdRest — Zero-Code REST API Testing CLI';
 
-/** The document title for a path: "Features · CmdRest", or just the site title on the home page. */
+/** Title of the 404 page. */
+export const NOT_FOUND_TITLE = `Page not found · ${site.name}`;
+
+/**
+ * Title of the page at `slug` in a section with its own sidebar pages:
+ * `undefined` when there is no such page (the router shows the 404).
+ * Without a slug (the section index) it is the first page's title, or
+ * none when the section has no pages yet.
+ */
+function sectionPageTitle(section: string, slug: string | undefined): string | null | undefined {
+  if (section === 'docs') {
+    if (slug === undefined) return firstDocPage.title;
+    if (slug === EXAMPLES_SLUG) return 'Examples';
+    return getDocPage(slug)?.title;
+  }
+  if (section === 'tutorials') {
+    if (slug === undefined) return firstTutorialPage?.title ?? null;
+    return getTutorialPage(slug)?.title;
+  }
+  // Other sections have no sub-pages.
+  return slug === undefined ? null : undefined;
+}
+
+/** The document title for a path, e.g. "Assertions · Docs · CmdRest". */
 export function titleForPath(pathname: string): string {
-  const section = `/${pathname.split('/')[1] ?? ''}`;
-  const item = navItems.find((candidate) => candidate.path === section && section !== '/');
-  return item ? `${item.label} · ${site.name}` : DEFAULT_TITLE;
+  const [section, slug, ...rest] = pathname.split('/').filter((segment) => segment !== '');
+  if (section === undefined) {
+    return DEFAULT_TITLE;
+  }
+  const item = navItems.find((candidate) => candidate.path === `/${section}`);
+  if (item === undefined || rest.length > 0) {
+    return NOT_FOUND_TITLE;
+  }
+  const pageTitle = sectionPageTitle(section, slug);
+  if (pageTitle === undefined) {
+    return NOT_FOUND_TITLE;
+  }
+  return pageTitle === null
+    ? `${item.label} · ${site.name}`
+    : `${pageTitle} · ${item.label} · ${site.name}`;
 }

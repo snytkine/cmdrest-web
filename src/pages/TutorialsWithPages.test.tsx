@@ -47,7 +47,7 @@ afterEach(() => {
 describe('TutorialsPage with tutorials', () => {
   it('renders a sidebar link for every configured tutorial', () => {
     renderWithRouter(<TutorialsPage />);
-    expect(screen.getByRole('complementary', { name: 'Tutorial pages' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Tutorial pages' })).toBeInTheDocument();
     // The first tutorial is served at the section root.
     expect(screen.getByRole('link', { name: 'First Steps' })).toHaveAttribute('href', '/tutorials');
     expect(screen.getByRole('link', { name: 'Assertions' })).toHaveAttribute(

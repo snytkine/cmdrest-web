@@ -5,7 +5,8 @@
  * `wordRain.test.ts` / `WordRainScene.test.tsx`.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import * as docsRender from '../docs/render';
 import { HomePage } from './HomePage';
 import { FeaturesPage } from './FeaturesPage';
 import { DownloadPage } from './DownloadPage';
@@ -15,7 +16,7 @@ import { DocExamplesPage } from './DocExamplesPage';
 import { TutorialsComingSoon, TutorialsPage } from './TutorialsPage';
 import { TutorialArticlePage } from './TutorialArticlePage';
 import { NotFoundPage } from './NotFoundPage';
-import { features, getHighlightedFeatures } from '../content/features';
+import { features, getHighlightedFeatures, groupFeaturesByCategory } from '../content/features';
 import { downloadTargets } from '../content/downloads';
 import { site } from '../content/site';
 import { docNavItems, firstDocPage } from '../docs/config';
@@ -136,11 +137,22 @@ describe('FeaturesPage', () => {
     }
   });
 
+  it('lists the features of each category as a list', () => {
+    renderWithRouter(<FeaturesPage />);
+    const lists = screen.getAllByRole('list');
+    expect(lists).toHaveLength(groupFeaturesByCategory().size);
+    const items = lists.flatMap((list) => [...list.children]);
+    expect(items).toHaveLength(features.length);
+    items.forEach((item) => expect(item.tagName).toBe('LI'));
+  });
+
   it('renders one section heading per category with a count badge', () => {
     renderWithRouter(<FeaturesPage />);
-    const categories = new Set(features.map((feature) => feature.category));
-    for (const category of categories) {
-      expect(screen.getByRole('heading', { name: new RegExp(category) })).toBeInTheDocument();
+    for (const [category, categoryFeatures] of groupFeaturesByCategory()) {
+      const count = categoryFeatures.length;
+      // The visual badge is hidden; the heading's name spells the count out.
+      const name = `${category}: ${count} ${count === 1 ? 'feature' : 'features'}`;
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
   });
 });
@@ -152,6 +164,12 @@ describe('DownloadPage', () => {
       const card = screen.getByTestId(`download-${target.id}`);
       expect(card).toHaveTextContent(target.name);
     }
+  });
+
+  it('titles the macOS notice with a real heading', () => {
+    renderWithRouter(<DownloadPage />);
+    const notice = screen.getByTestId('macos-notice');
+    expect(within(notice).getByRole('heading', { level: 2 })).toHaveTextContent('Important — macOS users');
   });
 
   it('links every download button to the releases page', () => {
@@ -204,7 +222,7 @@ describe('DocsPage', () => {
 
   it('lists Examples as the last sidebar entry', () => {
     renderWithRouter(<DocsPage />);
-    const nav = screen.getByRole('complementary', { name: 'Documentation pages' });
+    const nav = screen.getByRole('navigation', { name: 'Documentation pages' });
     const labels = [...nav.querySelectorAll('a')].map((anchor) => anchor.textContent);
     expect(labels.at(-1)).toBe('Examples');
   });
@@ -245,9 +263,24 @@ describe('DocArticlePage', () => {
     await screen.findByTestId(`doc-${firstDocPage.slug}`);
   });
 
+  it('shows an alert, not an endless "Loading…", when the document fails to load', async () => {
+    const { restore } = captureLogs();
+    const spy = vi.spyOn(docsRender, 'renderDoc').mockRejectedValueOnce(new Error('chunk failed'));
+    renderWithRouter(<DocArticlePage slug="assertions" />, '/docs/assertions');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/“Assertions” could not be loaded/);
+    expect(within(alert).getByRole('link', { name: 'reload the page' })).toHaveAttribute(
+      'href',
+      '/docs/assertions',
+    );
+    expect(screen.queryByText('Loading…')).toBeNull();
+    spy.mockRestore();
+    restore();
+  });
+
   it('shows the 404 page for an unknown slug', () => {
     renderWithRouter(<DocArticlePage slug="no-such-doc" />);
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     // No toolbar on the not-found page (there is no markdown source).
     expect(screen.queryByRole('button', { name: /markdown/i })).not.toBeInTheDocument();
   });
@@ -272,8 +305,8 @@ describe('TutorialsPage', () => {
 
   it('omits the sidebar navigation while there are no tutorials', () => {
     renderWithRouter(<TutorialsPage />);
-    expect(screen.getByRole('heading', { name: 'Tutorials' })).toBeInTheDocument();
-    expect(screen.queryByRole('complementary', { name: 'Tutorial pages' })).toBeNull();
+    expect(screen.getByText('Tutorials', { selector: '.page-hero__title' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Tutorial pages' })).toBeNull();
   });
 });
 
@@ -291,14 +324,14 @@ describe('TutorialsComingSoon', () => {
 describe('TutorialArticlePage', () => {
   it('shows the 404 page for an unknown slug', () => {
     renderWithRouter(<TutorialArticlePage slug="no-such-tutorial" />);
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 });
 
 describe('NotFoundPage', () => {
   it('shows a 404 message and a link back home', () => {
     renderWithRouter(<NotFoundPage />);
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
 });

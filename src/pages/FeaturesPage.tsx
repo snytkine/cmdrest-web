@@ -7,6 +7,11 @@ import { groupFeaturesByCategory } from '../content/features';
 import { FeatureCard } from '../components/FeatureCard';
 import { WordRainScene } from '../wordrain/WordRainScene';
 
+/** "1 feature" / "12 features". */
+function featureCount(count: number): string {
+  return `${count} ${count === 1 ? 'feature' : 'features'}`;
+}
+
 /** The full features listing page. */
 export function FeaturesPage(): React.JSX.Element {
   // Map of category name -> features, in declaration order.
@@ -36,14 +41,21 @@ export function FeaturesPage(): React.JSX.Element {
             <div className="feature-category" key={category}>
               <h2 className="feature-category__title">
                 {category}
-                {/* Badge with the number of features in this category. */}
-                <span className="feature-category__count">{categoryFeatures.length}</span>
+                {/* Screen readers hear "Assertions: 12 features" instead of
+                    "Assertions 12". The hidden text starts with ":" because
+                    accessible names drop a leading space inside it. */}
+                <span className="sr-only">: {featureCount(categoryFeatures.length)}</span>
+                {/* Visual badge with the number of features in this category. */}
+                <span className="feature-category__count" aria-hidden="true">
+                  {categoryFeatures.length}
+                </span>
               </h2>
-              <div className="feature-grid">
+              {/* role="list": Safari drops list semantics when list-style is none. */}
+              <ul className="feature-grid" role="list">
                 {categoryFeatures.map((feature) => (
                   <FeatureCard key={feature.id} feature={feature} />
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>

@@ -15,10 +15,11 @@
  * The animations themselves are the `.page--enter` / `.page--exit`
  * rules in global.css.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AnimationEvent, ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
+import { focusPageHeading } from './focusPageHeading';
 
 interface PageTransitionProps {
   /** Renders the routes for the location currently on screen. */
@@ -46,10 +47,21 @@ export function PageTransition({ children }: PageTransitionProps): React.JSX.Ele
   }
   const shown = leaving ? displayed : location;
 
-  // In-section navigation starts the new article at the top, like a
-  // regular page load would.
+  // The path whose page last received focus. Starts as the initial path,
+  // so a fresh page load (which already starts at the top of the
+  // document) does not move focus; robust to StrictMode's double effects.
+  const focusedPath = useRef(shown.pathname);
+
+  // A new page is on screen: start it at the top, like a regular page
+  // load would, and move focus to its heading so screen readers announce
+  // it and keyboard users continue from the new content.
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    if (focusedPath.current === shown.pathname) {
+      return;
+    }
+    focusedPath.current = shown.pathname;
+    focusPageHeading();
   }, [shown.pathname]);
 
   /** Swaps in the new page once the exit animation of the wrapper ends. */

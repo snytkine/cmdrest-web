@@ -4,7 +4,7 @@
  * interaction logging.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NavBar } from './NavBar';
 import { navItems, site } from '../content/site';
@@ -92,6 +92,57 @@ describe('NavBar', () => {
 
     // Clicking again closes it.
     await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('moves focus to the first menu link when the mobile menu opens', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<NavBar />);
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.getByRole('link', { name: navItems[0]?.label })).toHaveFocus();
+  });
+
+  it('returns focus to the menu button when Escape closes the menu from inside it', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<NavBar />);
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    await user.click(toggle);
+    await user.keyboard('{Escape}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveFocus();
+  });
+
+  it('closes the mobile menu when keyboard focus leaves the navbar', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(
+      <>
+        <NavBar />
+        <a href="#after">After the navbar</a>
+      </>,
+    );
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    await user.click(toggle);
+    // Moving within the navbar keeps the menu open...
+    await user.tab();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    // ...leaving it closes the menu.
+    act(() => {
+      screen.getByRole('link', { name: 'After the navbar' }).focus();
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes the mobile menu on a click outside the navbar', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(
+      <>
+        <NavBar />
+        <p>Page text</p>
+      </>,
+    );
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    await user.click(toggle);
+    await user.click(screen.getByText('Page text'));
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 

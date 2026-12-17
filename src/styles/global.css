@@ -85,6 +85,9 @@
 html {
   /* Smooth scrolling for in-page anchor navigation. */
   scroll-behavior: smooth;
+  /* Keep anchor targets and keyboard-focused elements out from under the
+     sticky navbar (WCAG 2.4.11 Focus Not Obscured). */
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -682,6 +685,10 @@ code {
 /* ---- Feature cards ---------------------------------------------------------- */
 
 .feature-grid {
+  /* A <ul> of cards: drop the list chrome, keep the list semantics. */
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 22px;
@@ -862,9 +869,12 @@ code {
 /* Styled structurally (not by class) so the same markup works whether the
    notice is hand-written JSX (DownloadPage) or a bare `<div class="notice">`
    of plain paragraphs and fenced code blocks embedded in a docs markdown
-   file and rendered through marked. */
-.notice > p:first-child {
+   file and rendered through marked. Hand-written notices use a real
+   heading (.notice__title) for the title line instead of a <p>. */
+.notice > p:first-child,
+.notice > .notice__title {
   color: var(--color-amber);
+  line-height: 1.65;
   font-size: 0.9375rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -1002,18 +1012,24 @@ code {
 }
 
 .footer__links {
+  /* A <ul> of links: drop the list chrome, keep the list semantics. */
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
+/* A real <h2> styled as the column's small uppercase label. */
 .footer__heading {
   font-size: 0.8125rem;
   font-weight: 700;
+  line-height: 1.65;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--color-ink-faint);
-  margin-bottom: 4px;
+  margin: 0 0 12px;
 }
 
 /* ---- Page hero (interior pages) ------------------------------------------------------------ */
@@ -1024,6 +1040,11 @@ code {
 }
 
 .page-hero__title {
+  /* Heading look also when the title is a plain <p> (docs/tutorials). */
+  color: var(--color-ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
   font-size: clamp(2rem, 4.6vw, 2.875rem);
   font-weight: 800;
 }
@@ -1106,15 +1127,42 @@ code {
   color: var(--color-green);
 }
 
-.doc-toolbar__link:hover:not(:disabled) {
+.doc-toolbar__link:hover:not([aria-disabled='true']) {
   transform: translateY(-1px);
   border-color: var(--color-ink-faint);
   box-shadow: var(--shadow-card-hover);
 }
 
-.doc-toolbar__link:disabled {
+.doc-toolbar__link[aria-disabled='true'] {
   opacity: 0.6;
   cursor: progress;
+}
+
+/* Outcome of the last export, on its own row under the buttons. */
+.doc-toolbar__status {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--color-ink-soft);
+}
+
+/* Empty: take no space (absolute boxes skip the flex gap) but stay
+   rendered, so screen readers still announce text added later. */
+.doc-toolbar__status:empty {
+  position: absolute;
+}
+
+/* Docs article that failed to load. */
+.docs-error {
+  background: var(--color-amber-soft);
+  border: 1px solid var(--color-amber-line);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+}
+
+.docs-error p {
+  margin: 0;
 }
 
 @media (max-width: 900px) {
@@ -1232,14 +1280,6 @@ code {
   box-shadow: var(--shadow-card);
 }
 
-/* Anchored headings land below the sticky navbar. */
-.markdown h1[id],
-.markdown h2[id],
-.markdown h3[id],
-.markdown h4[id] {
-  scroll-margin-top: 88px;
-}
-
 /* ---- Tutorials section ---------------------------------------------------------------------- */
 
 .tutorial-description {
@@ -1321,9 +1361,25 @@ summary:focus-visible {
   outline-color: var(--color-green-bright);
 }
 
-/* The main landmark is focus-able by script only (skip link target). */
+/* The main landmark is focused by script only (skip link target). */
 .app-shell__main:focus {
   outline: none;
+}
+
+/* Page headings receive focus by script after navigation; they are not
+   interactive, so no focus ring. (The tabindex is added only while they
+   hold focus: see focusPageHeading.ts.) */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Scrollable code blocks are keyboard-focusable (so they can be scrolled
+   with the arrow keys). Draw the ring inside the dark panel, in bright
+   green, where it has strong contrast in both themes. */
+.code-block__body:focus-visible,
+.markdown pre:focus-visible {
+  outline: 3px solid var(--color-green-bright);
+  outline-offset: -3px;
 }
 
 /* ---- Animation start/stop button -------------------------------------------------------------- */

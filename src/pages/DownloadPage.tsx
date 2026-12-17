@@ -73,7 +73,7 @@ export function DownloadPage(): React.JSX.Element {
           </div>
 
           <div className="notice" data-testid="macos-notice">
-            <p>Important — macOS users</p>
+            <h2 className="notice__title">Important — macOS users</h2>
             <p>
               Download the installer <code>cmd-rest-&lt;version&gt;-macos-aarch64.pkg</code>. It
               is signed with an Apple Developer ID and notarized by Apple, so macOS opens it

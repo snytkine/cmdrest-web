@@ -20,7 +20,9 @@ export function TutorialsPage(): React.JSX.Element {
     <>
       <section className="page-hero">
         <div className="container">
-          <h1 className="page-hero__title">Tutorials</h1>
+          {/* Not a heading: each tutorial (or the coming-soon notice)
+              supplies the page's single <h1>. */}
+          <p className="page-hero__title">Tutorials</p>
           <p className="page-hero__lede">Step-by-step, video-led walkthroughs of CmdRest.</p>
         </div>
       </section>
@@ -32,7 +34,7 @@ export function TutorialsPage(): React.JSX.Element {
           </div>
         ) : (
           <div className="container docs-layout">
-            <aside className="docs-nav" aria-label="Tutorial pages">
+            <nav className="docs-nav" aria-label="Tutorial pages">
               {tutorialPages.map((page, index) => (
                 <NavLink
                   key={page.slug}
@@ -46,7 +48,7 @@ export function TutorialsPage(): React.JSX.Element {
                   {page.title}
                 </NavLink>
               ))}
-            </aside>
+            </nav>
             <div className="docs-content">
               <Outlet />
             </div>
@@ -64,7 +66,7 @@ export function TutorialsPage(): React.JSX.Element {
 export function TutorialsComingSoon(): React.JSX.Element {
   return (
     <div className="markdown" data-testid="tutorials-coming-soon">
-      <h2>Tutorials coming soon</h2>
+      <h1>Tutorials coming soon</h1>
       <p>
         We are preparing new step-by-step tutorials. In the meantime,{' '}
         <Link to="/docs">the documentation</Link> covers installing and using CmdRest.

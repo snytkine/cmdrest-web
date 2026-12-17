@@ -15,7 +15,7 @@ export function NotFoundPage(): React.JSX.Element {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: 640, textAlign: 'center' }}>
-        <h1 className="page-hero__title">404</h1>
+        <h1 className="page-hero__title">Page not found</h1>
         <CodeBlock title="terminal" code={NOT_FOUND_OUTPUT} />
         <p style={{ marginTop: 28 }}>
           <Link className="button button--primary" to="/">
