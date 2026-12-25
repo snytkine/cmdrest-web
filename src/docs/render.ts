@@ -73,20 +73,38 @@ function uniqueHeadingId(rawText: string): string {
  * Makes fenced code blocks reachable from the keyboard: a `<pre>` that
  * scrolls horizontally cannot otherwise be scrolled without a mouse
  * (WCAG 2.1.1; axe rule `scrollable-region-focusable`). Each block
- * becomes a focusable, labelled region, named after its language when
- * the fence declares one.
+ * becomes a focusable, labelled region, named after its number on the
+ * page, so no two regions have the same name, and its language when the
+ * fence declares one.
  */
 function makeCodeBlocksFocusable(html: string): string {
+  let count = 0;
   return html.replace(
     /<pre><code(?: class="language-([^"]+)")?>/g,
     (match: string, language: string | undefined) => {
-      const label = language === undefined ? 'Code example' : `Code example: ${language}`;
+      count += 1;
+      const label = `Code example ${count}${language === undefined ? '' : `: ${language}`}`;
       return match.replace(
         '<pre>',
         `<pre tabindex="0" role="region" aria-label="${escapeAttribute(label)}">`,
       );
     },
   );
+}
+
+/**
+ * Puts each table in a box that scrolls sideways and can be reached from
+ * the keyboard, for the same reason as {@link makeCodeBlocksFocusable}.
+ * The table itself stays a plain table for screen readers.
+ */
+function makeTablesScrollable(html: string): string {
+  let count = 0;
+  return html
+    .replace(/<table>/g, () => {
+      count += 1;
+      return `<div class="table-scroll" tabindex="0" role="region" aria-label="Table ${count}"><table>`;
+    })
+    .replace(/<\/table>/g, '</table></div>');
 }
 
 /**
@@ -136,7 +154,7 @@ const markdown = new Marked({
 /** Renders a markdown document to the website's HTML. */
 function renderMarkdown(raw: string): string {
   usedHeadingIds.clear();
-  return makeCodeBlocksFocusable(markdown.parse(raw, { async: false }));
+  return makeTablesScrollable(makeCodeBlocksFocusable(markdown.parse(raw, { async: false })));
 }
 
 /**

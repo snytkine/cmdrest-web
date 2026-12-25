@@ -62,10 +62,30 @@ describe('renderDoc', () => {
   it('makes fenced code blocks focusable, labelled regions', async () => {
     const html = await renderDoc('cli-reference.md');
     expect(html).not.toContain('<pre><code');
-    expect(html).toContain('<pre tabindex="0" role="region" aria-label="Code example">');
-    expect(html).toContain(
-      '<pre tabindex="0" role="region" aria-label="Code example: bash"><code class="language-bash">',
+    expect(html).toMatch(/<pre tabindex="0" role="region" aria-label="Code example \d+">/);
+    expect(html).toMatch(
+      /<pre tabindex="0" role="region" aria-label="Code example \d+: bash"><code class="language-bash">/,
     );
+  });
+
+  it('puts every table in a scrolling box that the keyboard can reach', async () => {
+    const box = document.createElement('div');
+    box.innerHTML = await renderDoc('cli-reference.md');
+    const tables = [...box.querySelectorAll('table')];
+    expect(tables.length).toBeGreaterThan(1);
+    tables.forEach((table, index) => {
+      expect(table.parentElement).toHaveClass('table-scroll');
+      expect(table.parentElement).toHaveAttribute('tabindex', '0');
+      expect(table.parentElement).toHaveAccessibleName(`Table ${index + 1}`);
+    });
+  });
+
+  it('gives every code block of a document its own name', async () => {
+    for (const page of docPages) {
+      const html = await renderDoc(page.file);
+      const names = [...html.matchAll(/<pre [^>]*aria-label="([^"]*)"/g)].map((match) => match[1]);
+      expect(new Set(names).size, page.file).toBe(names.length);
+    }
   });
 
   it('rewrites cross-document links to internal /docs routes', async () => {

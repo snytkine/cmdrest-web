@@ -858,6 +858,16 @@ code {
   flex: 1;
 }
 
+/* Closing sentence of the page; its links are not marked by color alone. */
+.download-note {
+  text-align: center;
+}
+
+.download-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---- Notice box -------------------------------------------------------------------- */
 
 .notice {
@@ -1062,6 +1072,12 @@ code {
   margin: 0;
 }
 
+/* Inside a sentence, so not marked by color alone (WCAG 1.4.1). */
+.footer__note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .footer__links {
   /* A <ul> of links: drop the list chrome, keep the list semantics. */
   list-style: none;
@@ -1218,7 +1234,8 @@ code {
 
 @media (max-width: 900px) {
   .docs-layout {
-    grid-template-columns: 1fr;
+    /* Not plain 1fr: that grows with a wide code block, past the screen. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 
@@ -1230,6 +1247,17 @@ code {
 }
 
 /* ---- Rendered markdown -------------------------------------------------------------------- */
+
+/* Long names and addresses break instead of leaving a phone screen. */
+.markdown {
+  overflow-wrap: break-word;
+}
+
+/* Inside text, so not marked by color alone (WCAG 1.4.1). */
+.markdown a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .markdown h1 {
   font-size: 2rem;
@@ -1278,14 +1306,17 @@ code {
   font-size: 0.8438rem;
 }
 
+/* Wide tables scroll in a box of their own (made by docs/render.ts)
+   rather than break the layout. */
+.markdown .table-scroll {
+  overflow-x: auto;
+  margin: 0 0 1.5em;
+}
+
 .markdown table {
   width: 100%;
   border-collapse: collapse;
-  margin: 0 0 1.5em;
   font-size: 0.9062rem;
-  /* Wide tables scroll rather than break the layout. */
-  display: block;
-  overflow-x: auto;
 }
 
 .markdown th,
@@ -1428,6 +1459,11 @@ h1[tabindex='-1']:focus {
    with the arrow keys). Draw the ring inside the dark panel, in bright
    green, where it has strong contrast in both themes. */
 .code-block__body:focus-visible,
+.markdown .table-scroll:focus-visible {
+  outline: 3px solid var(--color-green-dark);
+  outline-offset: -3px;
+}
+
 .markdown pre:focus-visible {
   outline: 3px solid var(--color-green-bright);
   outline-offset: -3px;

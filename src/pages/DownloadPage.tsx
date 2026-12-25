@@ -88,7 +88,7 @@ export function DownloadPage(): React.JSX.Element {
             />
           </div>
 
-          <p style={{ textAlign: 'center' }}>
+          <p className="download-note">
             All builds live on the{' '}
             <a href={site.links.releases} rel="noreferrer">
               GitHub releases page
