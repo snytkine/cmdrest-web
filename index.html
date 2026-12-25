@@ -10,13 +10,6 @@
     />
     <meta name="theme-color" content="#f8fafc" />
     <meta name="color-scheme" content="light dark" />
-    <!-- Open Graph tags so links shared on social platforms render a rich preview. -->
-    <meta property="og:title" content="CmdRest — Zero-Code REST API Testing from the Command Line" />
-    <meta
-      property="og:description"
-      content="Write API test suites in plain YAML. Native binaries for macOS, Windows and Linux. 50+ assertions, HTML reports, CI/CD ready."
-    />
-    <meta property="og:type" content="website" />
     <!-- Self-hosted-style font loading: Inter for UI text, JetBrains Mono for code. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,28 +37,41 @@
         }
       })();
     </script>
+    <noscript>
+      <style>
+        /* The static page without JavaScript: the menu is always open on
+           small screens, and controls that need JavaScript are hidden. The selectors are
+           stronger than those of global.css, which is loaded later. */
+        .theme-toggle,
+        .navbar__toggle,
+        .animation-toggle,
+        .doc-toolbar {
+          display: none !important;
+        }
+        @media (max-width: 980px) {
+          header.navbar {
+            position: static;
+          }
+          header .navbar__inner {
+            height: auto;
+            flex-wrap: wrap;
+            padding-block: 12px;
+          }
+          header .navbar__links {
+            display: flex;
+            position: static;
+            flex-flow: row wrap;
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+          }
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
-    <script type="text/javascript">
-      // Single Page Apps for GitHub Pages
-      // https://github.com/rafgraph/spa-github-pages
-      // Restores the real path (encoded by public/404.html) before
-      // React Router mounts, so the app renders the route the user
-      // actually requested.
-      (function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search
-            .slice(1)
-            .split('&')
-            .map(function (s) {
-              return s.replace(/~and~/g, '&');
-            })
-            .join('?');
-          window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash);
-        }
-      })(window.location);
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

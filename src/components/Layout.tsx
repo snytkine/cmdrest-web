@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { titleForPath } from '../content/pageTitle';
+import { usePageMetadata } from '../hooks/usePageMetadata';
 import { NavBar } from './NavBar';
 import { Footer } from './Footer';
 import { TechBackground } from './TechBackground';
@@ -33,6 +34,7 @@ export function Layout({ children }: LayoutProps): React.JSX.Element {
   useEffect(() => {
     document.title = titleForPath(location.pathname);
   }, [location.pathname]);
+  usePageMetadata(location.pathname);
 
   /**
    * Moves focus into <main>: in-page anchors alone do not do that in an

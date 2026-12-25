@@ -341,6 +341,22 @@ describe('font scaling', () => {
     expect(rule).toMatch(/text-decoration:\s*underline/);
   });
 
+  it('underlines the link inside the footer sentence as well', () => {
+    const rule = /\.footer__note a \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/text-decoration:\s*underline/);
+  });
+
+  it.each(['.markdown a:not(.button)', '.download-note a'])('underlines the links inside text: %s', (selector) => {
+    const start = css.indexOf(`\n${selector} {`);
+    expect(start).toBeGreaterThan(-1);
+    expect(css.slice(start, css.indexOf('}', start))).toMatch(/text-decoration:\s*underline/);
+  });
+
+  it('lets the docs column shrink to a phone screen', () => {
+    const phone = css.slice(css.indexOf('@media', css.indexOf('.docs-error p')));
+    expect(phone).toMatch(/\.docs-layout \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  });
+
   it('declares every font size in relative units, so text follows the browser setting', () => {
     const fixed = [...css.matchAll(/font-size:\s*([^;]*\d+(?:\.\d+)?px[^;]*);/g)].map((match) => match[0]);
     expect(fixed).toEqual([]);

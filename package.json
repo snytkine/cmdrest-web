@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "prerender": "node build/prerender.ts",
+    "sitemap": "node build/sitemap.ts",
+    "build:static": "npm run build && npm run prerender && npm run sitemap",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

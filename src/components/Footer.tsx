@@ -7,6 +7,7 @@
  * announce how many there are). Links that open a new tab say so in
  * their accessible name.
  */
+import { useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { site } from '../content/site';
 import { logInteraction } from '../logging';
@@ -25,10 +26,25 @@ function NewTabNotice(): React.JSX.Element {
   return <span className="sr-only">, opens in a new tab</span>;
 }
 
+/** The year never changes while a page is open. */
+const neverChanges = (): (() => void) => () => undefined;
+
+/**
+ * The current year. While React takes over a static page it is the year
+ * the page was built, as in its HTML; a page built last year then shows
+ * the new one.
+ */
+function useCurrentYear(): number {
+  return useSyncExternalStore(
+    neverChanges,
+    () => new Date().getFullYear(),
+    () => __BUILD_YEAR__,
+  );
+}
+
 /** The site-wide footer. */
 export function Footer(): React.JSX.Element {
-  // Compute the year at render time so the notice never goes stale.
-  const year = new Date().getFullYear();
+  const year = useCurrentYear();
 
   /** Logs clicks on outbound footer links. */
   const handleClick = (target: string): void => {

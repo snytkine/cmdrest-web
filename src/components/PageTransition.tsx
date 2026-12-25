@@ -55,14 +55,25 @@ export function PageTransition({ children }: PageTransitionProps): React.JSX.Ele
   // A new page is on screen: start it at the top, like a regular page
   // load would, and move focus to its heading so screen readers announce
   // it and keyboard users continue from the new content.
+  //
+  // The first page is left alone: its static HTML is on screen before
+  // this code runs, so the visitor may have scrolled it already, and the
+  // browser has moved to the #section of the address.
   useEffect(() => {
-    window.scrollTo({ top: 0 });
     if (focusedPath.current === shown.pathname) {
       return;
     }
     focusedPath.current = shown.pathname;
+    // A link to a #section of a page that is ready goes to that section.
+    const section =
+      shown.hash === '' ? null : document.getElementById(shown.hash.slice(1));
+    if (section === null) {
+      window.scrollTo({ top: 0 });
+    } else {
+      section.scrollIntoView();
+    }
     focusPageHeading();
-  }, [shown.pathname]);
+  }, [shown.pathname, shown.hash]);
 
   /** Swaps in the new page once the exit animation of the wrapper ends. */
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>): void => {

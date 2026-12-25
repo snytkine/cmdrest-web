@@ -21,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history: sitemap.xml says when each page last changed.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -40,6 +43,22 @@ jobs:
           # (Settings → Secrets and variables → Actions → Variables). When
           # the variable is not set the site is built without analytics.
           VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
+
+      # Writes an HTML file with the full text of every page, and 404.html.
+      # Without its own file a page is served with status 404, and search
+      # engines leave it out.
+      - name: Generate the static HTML pages
+        run: npm run prerender
+
+      # Tells search engines which pages there are and when each changed.
+      - name: Generate robots.txt and sitemap.xml
+        run: npm run sitemap
+
+      - name: Verify the static pages and the files for search engines are in the build
+        run: |
+          for file in index.html features.html docs.html docs/getting-started.html 404.html sitemap.xml robots.txt .nojekyll; do
+            test -f "dist/$file" || { echo "dist/$file is missing"; exit 1; }
+          done
 
       - uses: actions/configure-pages@v5
 

@@ -18,8 +18,13 @@ function renderTransition(initialPath = '/one'): {
     <MemoryRouter initialEntries={[initialPath]}>
       <Link to="/two">go</Link>
       <Link to="/one/deeper">deeper</Link>
+      <Link to="/one/deeper#part">part</Link>
       <PageTransition>
-        {(location) => <p data-testid="content">{location.pathname}</p>}
+        {(location) => (
+          <p id="part" data-testid="content">
+            {location.pathname}
+          </p>
+        )}
       </PageTransition>
     </MemoryRouter>,
   );
@@ -80,6 +85,22 @@ describe('PageTransition', () => {
     expect(content()).toHaveTextContent('/one/deeper');
     expect(page()).toHaveClass('page--enter');
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+  });
+
+  it('leaves the scroll position of the first page alone', () => {
+    renderTransition();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('goes to the section a link names, not to the top', async () => {
+    const { content } = renderTransition();
+    // jsdom has no scrollIntoView.
+    const scrollIntoView = vi.fn();
+    content().scrollIntoView = scrollIntoView;
+    await userEvent.click(screen.getByRole('link', { name: 'part' }));
+    expect(content()).toHaveTextContent('/one/deeper');
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
   it('animates out the page actually on screen after in-section navigation', async () => {
