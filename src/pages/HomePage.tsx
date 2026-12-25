@@ -35,14 +35,9 @@ export function HomePage(): React.JSX.Element {
             </h1>
             <p className="hero__lede">{site.description}</p>
             <div className="hero__actions">
-              <a
-                className="button button--primary"
-                href={site.links.releases}
-                rel="noreferrer"
-                onClick={() => handleCta('download')}
-              >
+              <Link className="button button--primary" to="/download" onClick={() => handleCta('download')}>
                 Download {site.name}
-              </a>
+              </Link>
               <Link
                 className="button button--secondary"
                 to="/docs"
@@ -111,14 +106,9 @@ export function HomePage(): React.JSX.Element {
               Grab a native build for macOS, Windows or Linux and run your first suite in minutes.
             </p>
             <div className="cta-banner__actions">
-              <a
-                className="button button--primary"
-                href={site.links.releases}
-                rel="noreferrer"
-                onClick={() => handleCta('download-banner')}
-              >
+              <Link className="button button--primary" to="/download" onClick={() => handleCta('download-banner')}>
                 Download now
-              </a>
+              </Link>
               <a
                 className="button button--secondary"
                 href={site.links.sourceCode}

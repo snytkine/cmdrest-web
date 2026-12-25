@@ -1,11 +1,17 @@
 /**
- * Download page: one card per supported OS, all pointing at the GitHub
- * releases page where the native builds are published.
+ * Download page: one card per supported OS, each with a direct link to
+ * the file of the newest cmd-rest release that has one. Which files there
+ * are is read when the site is built (`build/releases.ts`); a card without
+ * a file links to the GitHub releases page.
  */
+import { Link } from 'react-router-dom';
+import { downloads as builtDownloads } from 'virtual:releases';
 import { downloadTargets } from '../content/downloads';
 import type { OsId } from '../content/downloads';
 import { site } from '../content/site';
 import { logInteraction } from '../logging';
+import { formatSize } from '../releases/format';
+import type { ReleaseDownloads } from '../releases/types';
 import { CodeBlock } from '../components/CodeBlock';
 
 /** Simple line-art icons for each operating system. */
@@ -24,12 +30,20 @@ const OS_ICONS: Record<OsId, React.JSX.Element> = {
   ),
 };
 
-/** The downloads page. */
-export function DownloadPage(): React.JSX.Element {
-  /** Logs which OS card the visitor followed to the releases page. */
+interface DownloadPageProps {
+  /** The files to offer; those the site was built with by default. */
+  readonly downloads?: ReleaseDownloads;
+}
+
+/** The download page. */
+export function DownloadPage({ downloads = builtDownloads }: DownloadPageProps): React.JSX.Element {
+  /** Logs which file the visitor downloads. */
   const handleDownload = (os: OsId): void => {
-    logInteraction('download-click', { os });
+    const version = downloads[os]?.version;
+    logInteraction('download-click', version === undefined ? { os } : { os, version });
   };
+  const macosFile = downloads.macos?.name ?? 'cmd-rest-<version>-macos-aarch64.pkg';
+  const linuxFile = downloads.linux?.name ?? 'cmd-rest-linux-amd64';
 
   return (
     <>
@@ -37,8 +51,8 @@ export function DownloadPage(): React.JSX.Element {
         <div className="container">
           <h1 className="page-hero__title">Download {site.name}</h1>
           <p className="page-hero__lede">
-            Native builds are available for macOS, Windows and Linux on the GitHub releases page.
-            No Java, no runtime — download a single binary and start testing.
+            Native builds for macOS, Windows and Linux. No Java, no runtime — download a single
+            binary and start testing.
           </p>
         </div>
       </section>
@@ -46,50 +60,81 @@ export function DownloadPage(): React.JSX.Element {
       <section className="section">
         <div className="container">
           <div className="download-grid">
-            {downloadTargets.map((target) => (
-              <div className="download-card" key={target.id} data-testid={`download-${target.id}`}>
-                <svg
-                  className="download-card__icon"
-                  width="44"
-                  height="44"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  {OS_ICONS[target.id]}
-                </svg>
-                <h2 className="download-card__name">{target.name}</h2>
-                <p className="download-card__note">{target.note}</p>
-                <a
-                  className="button button--primary"
-                  href={target.url}
-                  rel="noreferrer"
-                  onClick={() => handleDownload(target.id)}
-                >
-                  Get for {target.name}
-                </a>
-              </div>
-            ))}
+            {downloadTargets.map((target) => {
+              const file = downloads[target.id];
+              const fileId = `download-${target.id}-file`;
+              return (
+                <div className="download-card" key={target.id} data-testid={`download-${target.id}`}>
+                  <svg
+                    className="download-card__icon"
+                    width="44"
+                    height="44"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    {OS_ICONS[target.id]}
+                  </svg>
+                  <h2 className="download-card__name">{target.name}</h2>
+                  <p className="download-card__note">{target.note}</p>
+                  <a
+                    className="button button--primary"
+                    href={file?.url ?? site.links.releases}
+                    rel="noreferrer"
+                    aria-describedby={file === undefined ? undefined : fileId}
+                    onClick={() => handleDownload(target.id)}
+                  >
+                    Get for {target.name}
+                  </a>
+                  {file !== undefined && (
+                    <p className="download-card__file" id={fileId}>
+                      Version {file.version} · {formatSize(file.size)}
+                    </p>
+                  )}
+                  {file?.sha256 !== undefined && (
+                    <details className="download-card__checksum">
+                      <summary>
+                        SHA-256 checksum<span className="sr-only"> for {target.name}</span>
+                      </summary>
+                      <code>{file.sha256}</code>
+                    </details>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className="notice" data-testid="macos-notice">
             <h2 className="notice__title">Important — macOS users</h2>
             <p>
-              Download the installer <code>cmd-rest-&lt;version&gt;-macos-aarch64.pkg</code>. It
-              is signed with an Apple Developer ID and notarized by Apple, so macOS opens it
-              without any security warning. Double-click it and follow the steps; it installs{' '}
+              Download the installer <code>{macosFile}</code>. It is signed with an Apple
+              Developer ID and notarized by Apple, so macOS opens it without any security warning.
+              Double-click it and follow the steps; it installs{' '}
               <code>cmd-rest</code> into <code>/usr/local/bin</code>, so the command is available
               from any directory in the terminal. Apple Silicon Macs (M1 and later) only.
             </p>
             <p>To install from a script or CI job instead:</p>
             <CodeBlock
-              title="Terminal"
-              code="sudo installer -pkg ~/Downloads/cmd-rest-<version>-macos-aarch64.pkg -target /"
+              title="Terminal (macOS)"
+              code={`sudo installer -pkg ~/Downloads/${macosFile} -target /`}
+            />
+          </div>
+
+          <div className="notice" data-testid="linux-notice">
+            <h2 className="notice__title">Important — Linux users</h2>
+            <p>
+              The file is for 64-bit Intel and AMD computers (x86-64). A downloaded file may not be
+              run until you allow it:
+            </p>
+            <CodeBlock
+              title="Terminal (Linux)"
+              code={`chmod +x ~/Downloads/${linuxFile}\n~/Downloads/${linuxFile} version`}
             />
           </div>
 
           <p className="download-note">
-            All builds live on the{' '}
+            See what is new in the <Link to="/release-notes">release notes</Link>. Older versions
+            are on the{' '}
             <a href={site.links.releases} rel="noreferrer">
               GitHub releases page
             </a>

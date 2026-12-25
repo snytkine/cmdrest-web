@@ -14,6 +14,7 @@ import { PageTransition } from './components/PageTransition';
 import { HomePage } from './pages/HomePage';
 import { FeaturesPage } from './pages/FeaturesPage';
 import { DownloadPage } from './pages/DownloadPage';
+import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { DocsPage } from './pages/DocsPage';
 import { DocArticlePage } from './pages/DocArticlePage';
 import { DocExamplesPage } from './pages/DocExamplesPage';
@@ -33,6 +34,7 @@ export function App(): React.JSX.Element {
             <Route path="/" element={<HomePage />} />
             <Route path="features" element={<FeaturesPage />} />
             <Route path="download" element={<DownloadPage />} />
+            <Route path="release-notes" element={<ReleaseNotesPage />} />
             <Route path="docs" element={<DocsPage />}>
               {/* The docs index shows the first configured page in place. */}
               <Route index element={<DocArticlePage slug={firstDocPage.slug} />} />

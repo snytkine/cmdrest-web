@@ -10,7 +10,7 @@ engines. React then takes the page over in the browser, and moving
 between pages works without reloading.
 
 ```bash
-npm run build:static   # build, then write the static pages to dist/
+npm run build:static   # read the releases, build, and write the static pages to dist/
 ```
 
 - `src/content/pages.ts` lists the pages with their descriptions. Docs
@@ -18,11 +18,39 @@ npm run build:static   # build, then write the static pages to dist/
   `src/tutorials/config.ts`; any other new route must be added there.
 - `build/prerender.ts` (`npm run prerender`) writes the pages and `404.html`.
 - `build/sitemap.ts` (`npm run sitemap`) writes `robots.txt` and
-  `sitemap.xml`, which dates each page by the last commit of its files.
+  `sitemap.xml`, which dates each page by the last commit of its files, or
+  by the newest release when the page shows releases.
 - The first render in the browser must equal the static HTML. What only
   the browser knows (theme, current date, window size) may be shown only
   after that; see `useTheme.ts` and `Footer.tsx`.
   `src/entry-server.test.tsx` checks this for every page.
+
+## Downloads and release notes
+
+The Download page links straight to the files of the newest
+[cmd-rest release](https://github.com/snytkine/cmd-rest/releases), and
+`/release-notes` shows the notes of all releases. Both are read from
+GitHub while the site is built, not in the visitor's browser.
+
+```bash
+npm run releases   # needs no token; writes .releases.json, which git ignores
+```
+
+- `build/releases.ts` asks GitHub, `src/releases/parse.ts` picks the
+  files and `src/releases/notes.ts` cleans up the notes and makes them
+  safe. Pages import the result from `virtual:releases`
+  (`build/releaseData.ts`).
+- The files are found by name (`FILE_NAMES` in `src/releases/parse.ts`).
+  Each system gets the newest release that has its file.
+- Without `.releases.json`, for example in a new clone, the buttons open
+  the releases page on GitHub. The tests never use that file.
+- After a release, cmd-rest starts the deployment of this site when all
+  files are ready (`update-website.yml` there). After editing the notes of
+  a release, start it by hand:
+
+```bash
+gh workflow run deploy.yml --repo snytkine/cmdrest-web --ref main
+```
 
 ## Hero Matrix animation
 

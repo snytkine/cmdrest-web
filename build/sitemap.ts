@@ -10,6 +10,7 @@ import { join, resolve } from 'node:path';
 import { runnerImport } from 'vite';
 import type * as Pages from '../src/content/pages.ts';
 import type * as StaticHtml from '../src/content/staticHtml.ts';
+import { lastRelease } from './releaseData.ts';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -31,6 +32,9 @@ const runGit: Git = (...args) =>
  * so no date is given there.
  */
 export function lastCommit(page: Pick<Pages.SitePage, 'sources'>, git: Git = runGit): string | undefined {
+  if (page.sources.length === 0) {
+    return undefined;
+  }
   try {
     if (git('rev-parse', '--is-shallow-repository') !== 'false') {
       return undefined;
@@ -41,11 +45,24 @@ export function lastCommit(page: Pick<Pages.SitePage, 'sources'>, git: Git = run
   }
 }
 
+/** When a page last changed: with its last commit or, if it shows releases, a newer release. */
+export function lastChange(
+  page: Pick<Pages.SitePage, 'sources' | 'showsReleases'>,
+  git: Git = runGit,
+  release: string | undefined = lastRelease(),
+): string | undefined {
+  const commit = lastCommit(page, git);
+  if (page.showsReleases !== true || release === undefined) {
+    return commit;
+  }
+  return commit !== undefined && Date.parse(commit) > Date.parse(release) ? commit : release;
+}
+
 /** Writes both files into `folder`. Returns the number of addresses in the sitemap. */
 export async function writeSearchFiles(folder: string): Promise<number> {
   const { sitemapPages } = await load<typeof Pages>('src/content/pages.ts');
   const { robotsTxt, sitemapXml } = await load<typeof StaticHtml>('src/content/staticHtml.ts');
-  writeFileSync(join(folder, 'sitemap.xml'), sitemapXml(sitemapPages, (page) => lastCommit(page)));
+  writeFileSync(join(folder, 'sitemap.xml'), sitemapXml(sitemapPages, (page) => lastChange(page)));
   writeFileSync(join(folder, 'robots.txt'), robotsTxt());
   return sitemapPages.length;
 }

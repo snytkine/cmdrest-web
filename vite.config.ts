@@ -1,11 +1,13 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { releaseDataPlugin } from './build/releaseData.ts';
 
 /**
  * Vite configuration for the CmdRest promotional website.
  *
  * - `react()` enables the React fast-refresh plugin and JSX transform.
+ * - `releaseDataPlugin()` gives the pages the releases of cmd-rest.
  * - The `test` block configures Vitest (unit test runner):
  *   - `environment: 'jsdom'` simulates a browser DOM so React components
  *     can be rendered and asserted against in tests.
@@ -16,7 +18,7 @@ import react from '@vitejs/plugin-react';
  *     that cannot be meaningfully unit tested).
  */
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), releaseDataPlugin()],
   // The static pages and the browser code must agree on it; see Footer.tsx.
   define: { __BUILD_YEAR__: String(new Date().getFullYear()) },
   test: {

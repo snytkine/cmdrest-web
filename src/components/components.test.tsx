@@ -128,14 +128,15 @@ describe('Footer', () => {
       'href',
       site.links.sourceCode,
     );
-    expect(screen.getByRole('link', { name: /Releases/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Releases & downloads' })).toHaveAttribute(
       'href',
       site.links.releases,
     );
     // Popup blockers cancel target="_blank" clicks; open releases in place.
-    expect(screen.getByRole('link', { name: /Releases/ })).not.toHaveAttribute('target');
+    expect(screen.getByRole('link', { name: 'Releases & downloads' })).not.toHaveAttribute('target');
     // Documentation now lives on the site itself.
     expect(screen.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', '/docs');
+    expect(screen.getByRole('link', { name: 'Release notes' })).toHaveAttribute('href', '/release-notes');
   });
 
   it('groups the project links in a list inside a landmark named by its heading', () => {
@@ -144,7 +145,7 @@ describe('Footer', () => {
     const nav = screen.getByRole('navigation', { name: 'Project' });
     expect(nav).toContainElement(heading);
     const items = within(nav).getAllByRole('listitem');
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(4);
     items.forEach((item) => expect(within(item).getAllByRole('link')).toHaveLength(1));
   });
 

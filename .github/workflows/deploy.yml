@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Also started by cmd-rest (update-website.yml) when the files of a release are ready.
   workflow_dispatch:
 
 permissions:
@@ -37,6 +38,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test
+
+      # The newest downloads and the release notes of cmd-rest. When GitHub
+      # does not answer, the deployment stops and the live site stays as it is.
+      - name: Read the releases of cmd-rest
+        run: npm run releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - run: npm run build
         env:
           # Google Analytics 4 measurement ID, from the repository variable
@@ -56,7 +65,7 @@ jobs:
 
       - name: Verify the static pages and the files for search engines are in the build
         run: |
-          for file in index.html features.html docs.html docs/getting-started.html 404.html sitemap.xml robots.txt .nojekyll; do
+          for file in index.html features.html download.html release-notes.html docs.html docs/getting-started.html 404.html sitemap.xml robots.txt .nojekyll; do
             test -f "dist/$file" || { echo "dist/$file is missing"; exit 1; }
           done
 

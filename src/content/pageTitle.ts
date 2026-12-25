@@ -4,6 +4,7 @@
  *
  * - top-level pages: "Features · CmdRest" (from the navigation items, so
  *   a new page added to `navItems` is covered automatically),
+ * - pages without a navigation item: "Release notes · CmdRest",
  * - docs and tutorial pages: "Assertions · Docs · CmdRest" (the section
  *   index shows its first page, and is titled after it),
  * - anything the router answers with the 404 page: "Page not found · CmdRest".
@@ -14,6 +15,9 @@ import { firstTutorialPage, getTutorialPage } from '../tutorials/config';
 
 /** Title of the home page; matches index.html. */
 const DEFAULT_TITLE = 'CmdRest — Zero-Code REST API Testing CLI';
+
+/** Pages that are not in the navigation bar, by path. */
+const OTHER_PAGES: Readonly<Record<string, string>> = { '/release-notes': 'Release notes' };
 
 /** Title of the 404 page. */
 export const NOT_FOUND_TITLE = `Page not found · ${site.name}`;
@@ -44,8 +48,9 @@ export function titleForPath(pathname: string): string {
   if (section === undefined) {
     return DEFAULT_TITLE;
   }
-  const item = navItems.find((candidate) => candidate.path === `/${section}`);
-  if (item === undefined || rest.length > 0) {
+  const path = `/${section}`;
+  const label = navItems.find((item) => item.path === path)?.label ?? OTHER_PAGES[path];
+  if (label === undefined || rest.length > 0) {
     return NOT_FOUND_TITLE;
   }
   const pageTitle = sectionPageTitle(section, slug);
@@ -53,6 +58,6 @@ export function titleForPath(pathname: string): string {
     return NOT_FOUND_TITLE;
   }
   return pageTitle === null
-    ? `${item.label} · ${site.name}`
-    : `${pageTitle} · ${item.label} · ${site.name}`;
+    ? `${label} · ${site.name}`
+    : `${pageTitle} · ${label} · ${site.name}`;
 }

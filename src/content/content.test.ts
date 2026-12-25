@@ -98,10 +98,4 @@ describe('download targets', () => {
   it('offers builds for macOS, Windows and Linux', () => {
     expect(downloadTargets.map((target) => target.id)).toEqual(['macos', 'windows', 'linux']);
   });
-
-  it('links every platform to the GitHub releases page', () => {
-    for (const target of downloadTargets) {
-      expect(target.url).toBe(site.links.releases);
-    }
-  });
 });
