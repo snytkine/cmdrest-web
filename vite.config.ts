@@ -17,6 +17,8 @@ import react from '@vitejs/plugin-react';
  */
 export default defineConfig({
   plugins: [react()],
+  // The static pages and the browser code must agree on it; see Footer.tsx.
+  define: { __BUILD_YEAR__: String(new Date().getFullYear()) },
   test: {
     environment: 'jsdom',
     globals: true,
@@ -24,7 +26,7 @@ export default defineConfig({
     css: true,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['src/**/*.{ts,tsx}', 'build/**/*.ts'],
       exclude: [
         // Type declaration and pure-type files contain no runtime code.
         'src/**/*.d.ts',

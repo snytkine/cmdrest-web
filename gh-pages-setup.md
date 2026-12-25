@@ -1,7 +1,7 @@
 # Deploying cmdrest-web to GitHub Pages at www.cmdrest.com
 
 This document is the step-by-step checklist for going live. The repo-side
-work (workflow, `CNAME`, SPA fallback) is already done and described below;
+work (workflow, `CNAME`, static pages) is already done and described below;
 everything else happens in the GitHub UI and at your DNS provider.
 
 ## What's already in the repo
@@ -15,12 +15,11 @@ everything else happens in the GitHub UI and at your DNS provider.
   `dist/` on every build, which is how GitHub Pages knows the custom domain.
 - **`public/.nojekyll`** — disables GitHub's Jekyll processing so files/folders
   are served as-is.
-- **`public/404.html`** + a small script in `index.html` — the standard
-  ["SPA on GitHub Pages" redirect trick](https://github.com/rafgraph/spa-github-pages).
-  It's needed because the app uses React Router's `BrowserRouter` with real
-  paths (`/docs/getting-started`, `/features`, etc.), but GitHub Pages is a
-  static file server with no rewrite rules. Without this, a direct link or a
-  page refresh on any route other than `/` would 404.
+- **Static pages** — `npm run prerender` (run by the workflow after the build)
+  writes an HTML file with the full text of every page, so
+  `/docs/getting-started` is served from `docs/getting-started.html` with
+  status 200, and `404.html`. `npm run sitemap` then writes `sitemap.xml` and
+  `robots.txt`. See "Static pages" in the README.
 
 None of this requires a repo-name subpath (`base: '/...'` in `vite.config.ts`)
 because a custom domain is served at its own root.
@@ -28,7 +27,7 @@ because a custom domain is served at its own root.
 ## 1. Push this to GitHub
 
 ```bash
-git add .github public/CNAME public/.nojekyll public/404.html index.html gh-pages-setup.md
+git add .github public/CNAME public/.nojekyll index.html gh-pages-setup.md
 git commit -m "Set up GitHub Pages deployment for www.cmdrest.com"
 git push origin main
 ```
@@ -124,8 +123,8 @@ Once DNS has propagated and the workflow has deployed successfully:
   the apex `A` records).
 - Plain `http://` requests to either redirect to `https://`.
 - A direct link to a nested route, e.g.
-  `https://www.cmdrest.com/docs/getting-started`, loads correctly (not a
-  404) — this exercises the `public/404.html` SPA fallback.
+  `https://www.cmdrest.com/docs/getting-started`, loads correctly, and
+  `curl -I` shows status 200 for it.
 - Check DNS from the command line if something looks off:
   ```bash
   dig www.cmdrest.com +short
@@ -135,6 +134,6 @@ Once DNS has propagated and the workflow has deployed successfully:
 ## Day-to-day
 
 After this initial setup, every push to `main` automatically redeploys: the
-workflow builds, runs lint + tests, and publishes `dist/` to Pages. No manual
+workflow runs lint + tests, builds, writes the static pages, and publishes `dist/` to Pages. No manual
 steps are needed for routine updates — only touch DNS/Pages settings again if
 the domain itself changes.

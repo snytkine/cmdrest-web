@@ -2,6 +2,28 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## Static pages
+
+Every page is published as an HTML file with its full text, so it opens
+with status 200, can be read without JavaScript and is found by search
+engines. React then takes the page over in the browser, and moving
+between pages works without reloading.
+
+```bash
+npm run build:static   # build, then write the static pages to dist/
+```
+
+- `src/content/pages.ts` lists the pages with their descriptions. Docs
+  pages and tutorials are added from `src/docs/config.ts` and
+  `src/tutorials/config.ts`; any other new route must be added there.
+- `build/prerender.ts` (`npm run prerender`) writes the pages and `404.html`.
+- `build/sitemap.ts` (`npm run sitemap`) writes `robots.txt` and
+  `sitemap.xml`, which dates each page by the last commit of its files.
+- The first render in the browser must equal the static HTML. What only
+  the browser knows (theme, current date, window size) may be shown only
+  after that; see `useTheme.ts` and `Footer.tsx`.
+  `src/entry-server.test.tsx` checks this for every page.
+
 ## Hero Matrix animation
 
 The home-page hero renders a Matrix-style animation (`src/matrix/`):

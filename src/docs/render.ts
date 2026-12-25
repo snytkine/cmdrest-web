@@ -169,6 +169,19 @@ export async function renderDoc(file: string): Promise<string> {
 }
 
 /**
+ * The HTML of a document that was rendered already, without waiting;
+ * `undefined` when it still has to be loaded with {@link renderDoc}.
+ */
+export function getRenderedDoc(file: string): string | undefined {
+  return renderedDocs.get(file);
+}
+
+/** Stores HTML that {@link renderDoc} made earlier, for a static page. */
+export function primeDocCache(file: string, html: string): void {
+  renderedDocs.set(file, html);
+}
+
+/**
  * Loads the raw, unrendered markdown text of a documentation file. Used by
  * the docs toolbar to offer the original `.md` source for download/viewing.
  *

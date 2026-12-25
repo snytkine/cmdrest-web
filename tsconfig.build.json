@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.build.tsbuildinfo",
+    /* The build scripts run in Node and use types of the site. */
+    "types": ["node", "vite/client", "vitest/globals"]
+  },
+  "include": ["build", "src/vite-env.d.ts", "src/types"]
+}

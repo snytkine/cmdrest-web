@@ -438,7 +438,9 @@ code {
   transition: background-color 0.25s ease;
 }
 
-.switch[aria-checked='true'] {
+/* By the theme, not by aria-checked, which static HTML cannot know, so the
+   switch does not move when React takes the page over. */
+:root[data-theme='dark'] .switch {
   background: var(--color-button);
 }
 
@@ -457,7 +459,7 @@ code {
   transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
-.switch[aria-checked='true'] .switch__knob {
+:root[data-theme='dark'] .switch__knob {
   transform: translateX(18px);
 }
 
