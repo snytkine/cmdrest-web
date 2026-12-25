@@ -20,7 +20,10 @@ import { App } from './App';
 import { navItems } from './content/site';
 import { NOT_FOUND_TITLE, titleForPath } from './content/pageTitle';
 import { docNavItems } from './docs/config';
+import { DownloadPage } from './pages/DownloadPage';
+import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { renderWithRouter } from './test/helpers';
+import { sampleData } from './test/releases';
 // Raw file contents, bundled by Vite (no Node APIs needed).
 import css from './styles/global.css?raw';
 import indexHtml from '../index.html?raw';
@@ -72,6 +75,7 @@ const ROUTES = [
   ['home', '/'],
   ['features', '/features'],
   ['download', '/download'],
+  ['release notes', '/release-notes'],
   ['docs index', '/docs'],
   ['docs examples', '/docs/examples'],
   ['tutorials', '/tutorials'],
@@ -341,12 +345,21 @@ describe('font scaling', () => {
     expect(rule).toMatch(/text-decoration:\s*underline/);
   });
 
+  // The site is tested without release data, so the routes above show the pages without it.
+  it.each([
+    ['download', <DownloadPage key="download" downloads={sampleData.downloads} />],
+    ['release notes', <ReleaseNotesPage key="notes" notes={sampleData.notes} />],
+  ])('has no violations on the %s page with releases', async (_name, page) => {
+    renderWithRouter(<main>{page}</main>);
+    expect(await axeViolations()).toEqual([]);
+  });
+
   it('underlines the link inside the footer sentence as well', () => {
     const rule = /\.footer__note a \{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(rule).toMatch(/text-decoration:\s*underline/);
   });
 
-  it.each(['.markdown a:not(.button)', '.download-note a'])('underlines the links inside text: %s', (selector) => {
+  it.each(['.markdown a:not(.button)', '.download-note a', '.page-hero__lede a'])('underlines the links inside text: %s', (selector) => {
     const start = css.indexOf(`\n${selector} {`);
     expect(start).toBeGreaterThan(-1);
     expect(css.slice(start, css.indexOf('}', start))).toMatch(/text-decoration:\s*underline/);

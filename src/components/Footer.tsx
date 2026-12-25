@@ -1,6 +1,6 @@
 /**
  * Site footer: brand blurb (with the open-source note) and a column of
- * project links — source code, releases and the documentation section.
+ * project links — source code, releases, release notes and documentation.
  *
  * Accessibility: the link column is a navigation landmark named by its
  * visible "Project" heading, and its links are a list (so screen readers
@@ -81,6 +81,11 @@ export function Footer(): React.JSX.Element {
               <a href={site.links.releases} rel="noreferrer" onClick={() => handleClick('releases')}>
                 Releases &amp; downloads
               </a>
+            </li>
+            <li>
+              <Link to="/release-notes" onClick={() => handleClick('release-notes')}>
+                Release notes
+              </Link>
             </li>
             <li>
               <Link to="/docs" onClick={() => handleClick('docs')}>

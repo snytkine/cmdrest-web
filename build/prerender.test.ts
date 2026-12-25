@@ -1,21 +1,23 @@
 /** Runs the real build of the site, as the deploy workflow does, and checks its files. */
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { build } from 'vite';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { canonicalUrl, pages, sitemapPages } from '../src/content/pages';
 import { titleForPath } from '../src/content/pageTitle';
 import { navItems } from '../src/content/site';
 import { pageFile, pageHtml } from '../src/content/staticHtml';
 import { docNavItems, docPages } from '../src/docs/config';
+import { sampleData } from '../src/test/releases';
 import { prerender } from './prerender';
-import { lastCommit, writeSearchFiles } from './sitemap';
+import { lastChange, lastCommit, writeSearchFiles } from './sitemap';
 
 const root = resolve(import.meta.dirname, '..');
 
 describe('the static site', () => {
   let folder = '';
+  let releases = '';
   let count = 0;
   const read = (file: string): string => readFileSync(join(folder, file), 'utf8');
   const open = (file: string): Document => new DOMParser().parseFromString(read(file), 'text/html');
@@ -24,6 +26,10 @@ describe('the static site', () => {
 
   beforeAll(async () => {
     folder = mkdtempSync(join(tmpdir(), 'cmdrest-site-'));
+    releases = mkdtempSync(join(tmpdir(), 'cmdrest-releases-'));
+    const file = join(releases, 'releases.json');
+    writeFileSync(file, JSON.stringify(sampleData));
+    vi.stubEnv('CMDREST_RELEASES_FILE', file);
     await build({
       root,
       configFile: join(root, 'vite.config.ts'),
@@ -35,7 +41,9 @@ describe('the static site', () => {
   }, 60_000);
 
   afterAll(() => {
+    vi.unstubAllEnvs();
     rmSync(folder, { recursive: true, force: true });
+    rmSync(releases, { recursive: true, force: true });
   });
 
   it('has a file for every page with its text, title, description and address', () => {
@@ -59,6 +67,19 @@ describe('the static site', () => {
       expect(article?.querySelector('h1'), doc.slug).not.toBeNull();
       expect(article?.textContent.length, doc.slug).toBeGreaterThan(500);
     }
+  });
+
+  it('has the direct downloads and the notes of every release', () => {
+    const links = [...open('download.html').querySelectorAll('.download-card a')].map((link) => link.getAttribute('href'));
+    const { macos, windows, linux } = sampleData.downloads;
+    expect(links).toEqual([macos?.url, windows?.url, linux?.url]);
+    const page = open('release-notes.html');
+    for (const { version } of sampleData.notes) {
+      expect(page.getElementById(`v${version}`)?.textContent).toBe(`Version ${version}`);
+    }
+    expect(read('sitemap.xml')).toContain(
+      '<loc>https://cmdrest.com/release-notes</loc>\n    <lastmod>2030-02-03T10:00:00Z</lastmod>',
+    );
   });
 
   it('covers every page of the navigation, and links only to pages and files that exist', () => {
@@ -128,6 +149,22 @@ describe('pageHtml', () => {
     expect(pageHtml(html, page, '<p>$&</p>')).toContain('content="a &quot;b&quot; &lt;c&gt; $&amp; d"');
     expect(pageHtml(html, page, '<p>$&</p>')).toContain('<p>$&</p></div>');
     expect(() => pageHtml('<html></html>', page, '')).toThrow('index.html has nothing');
+  });
+});
+
+describe('lastChange', () => {
+  const git = (command: string): string => (command === 'log' ? '2026-05-05T00:00:00+02:00' : 'false');
+  const page = { sources: ['a.tsx'], showsReleases: true };
+
+  it('is the later of the last commit and the newest release', () => {
+    expect(lastChange(page, git, '2026-06-01T00:00:00Z')).toBe('2026-06-01T00:00:00Z');
+    expect(lastChange(page, git, '2026-04-01T00:00:00Z')).toBe('2026-05-05T00:00:00+02:00');
+  });
+
+  it('ignores releases on other pages, and commits on a page without files', () => {
+    expect(lastChange({ sources: ['a.tsx'] }, git, '2026-06-01T00:00:00Z')).toBe('2026-05-05T00:00:00+02:00');
+    expect(lastChange({ sources: [], showsReleases: true }, git, '2026-04-01T00:00:00Z')).toBe('2026-04-01T00:00:00Z');
+    expect(lastChange({ sources: [], showsReleases: true }, git)).toBeUndefined();
   });
 });
 

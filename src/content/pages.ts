@@ -27,6 +27,8 @@ export interface SitePage {
    * should use instead. Such a page is left out of the sitemap.
    */
   readonly canonicalPath?: string;
+  /** The page shows the releases of cmd-rest, so a new release changes it. */
+  readonly showsReleases?: boolean;
   /** The page has no content yet, so the sitemap leaves it out. */
   readonly comingSoon?: boolean;
 }
@@ -53,6 +55,16 @@ export const pages: readonly SitePage[] = [
       'Download CmdRest for macOS, Windows or Linux: a single native binary for testing REST APIs, ' +
       'with no Java or other runtime to install.',
     sources: ['src/pages/DownloadPage.tsx', 'src/content/downloads.ts'],
+    showsReleases: true,
+  },
+  {
+    path: '/release-notes',
+    description:
+      'What is new in each version of CmdRest, the command line tool for testing REST APIs: ' +
+      'new features, bug fixes and breaking changes.',
+    // Dated by the newest release alone.
+    sources: [],
+    showsReleases: true,
   },
   {
     path: '/docs',

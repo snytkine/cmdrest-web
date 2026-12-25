@@ -10,6 +10,7 @@ import * as docsRender from '../docs/render';
 import { HomePage } from './HomePage';
 import { FeaturesPage } from './FeaturesPage';
 import { DownloadPage } from './DownloadPage';
+import { ReleaseNotesPage } from './ReleaseNotesPage';
 import { DocsPage } from './DocsPage';
 import { DocArticlePage } from './DocArticlePage';
 import { DocExamplesPage } from './DocExamplesPage';
@@ -22,6 +23,7 @@ import { site } from '../content/site';
 import { docNavItems, firstDocPage } from '../docs/config';
 import { tutorialPages, firstTutorialPage } from '../tutorials/config';
 import { renderWithRouter, captureLogs } from '../test/helpers';
+import { sampleData } from '../test/releases';
 import type { CaptureTransport } from '../test/helpers';
 
 // Replace the canvas animations with lightweight placeholders.
@@ -88,22 +90,12 @@ describe('HomePage', () => {
     restore();
   });
 
-  it('links the primary calls to action to releases and docs', () => {
-    renderWithRouter(<HomePage />);
-    expect(screen.getByRole('link', { name: `Download ${site.name}` })).toHaveAttribute(
-      'href',
-      site.links.releases,
-    );
-    expect(screen.getByRole('link', { name: 'Read the docs' })).toHaveAttribute('href', '/docs');
-  });
-
-  // Popup-blocker extensions cancel clicks on target="_blank" links, which
-  // left the download buttons doing nothing; they must open in the same tab.
-  it('opens every releases link in the same tab', () => {
+  it('links the primary calls to action to the download page and docs', () => {
     renderWithRouter(<HomePage />);
     for (const name of [`Download ${site.name}`, 'Download now']) {
-      expect(screen.getByRole('link', { name })).not.toHaveAttribute('target');
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/download');
     }
+    expect(screen.getByRole('link', { name: 'Read the docs' })).toHaveAttribute('href', '/docs');
   });
 
   it('shows every highlighted feature as a card', () => {
@@ -197,7 +189,7 @@ describe('DownloadPage', () => {
     expect(within(notice).getByRole('heading', { level: 2 })).toHaveTextContent('Important — macOS users');
   });
 
-  it('links every download button to the releases page', () => {
+  it('links every download button to the releases page when it knows no files', () => {
     renderWithRouter(<DownloadPage />);
     for (const target of downloadTargets) {
       expect(screen.getByRole('link', { name: `Get for ${target.name}` })).toHaveAttribute(
@@ -207,8 +199,8 @@ describe('DownloadPage', () => {
     }
   });
 
-  // See the HomePage test of the same name: popup blockers cancel
-  // target="_blank" clicks, so download links must open in the same tab.
+  // Popup-blocker extensions cancel clicks on target="_blank" links, which
+  // left the download buttons doing nothing; they must open in the same tab.
   it('opens every releases link in the same tab', () => {
     renderWithRouter(<DownloadPage />);
     for (const target of downloadTargets) {
@@ -234,6 +226,72 @@ describe('DownloadPage', () => {
         expect.objectContaining({ message: 'download-click', data: { os: target.id } }),
       );
     }
+  });
+});
+
+describe('DownloadPage with release data', () => {
+  const { downloads } = sampleData;
+
+  it('links every button straight to the file, with its version, size and checksum', () => {
+    renderWithRouter(<DownloadPage downloads={downloads} />);
+    for (const { id, name } of downloadTargets) {
+      const file = downloads[id];
+      const link = screen.getByRole('link', { name: `Get for ${name}` });
+      expect(link).toHaveAttribute('href', file?.url);
+      expect(link).not.toHaveAttribute('target');
+      expect(link).toHaveAccessibleDescription(`Version ${file?.version} · 26.8 MB`);
+      expect(screen.getByTestId(`download-${id}`)).toHaveTextContent(`SHA-256 checksum for ${name}${file?.sha256}`);
+    }
+  });
+
+  it('names the real files in the instructions', () => {
+    renderWithRouter(<DownloadPage downloads={downloads} />);
+    expect(screen.getByTestId('macos-notice')).toHaveTextContent(
+      'sudo installer -pkg ~/Downloads/cmd-rest-9.10.0-macos-aarch64.pkg -target /',
+    );
+    expect(screen.getByTestId('macos-notice')).not.toHaveTextContent('<version>');
+    expect(screen.getByTestId('linux-notice')).toHaveTextContent('chmod +x ~/Downloads/cmd-rest-linux-amd64');
+  });
+
+  it('falls back to the releases page only for a system without a file, and copes without a checksum', () => {
+    const { windows, macos } = downloads;
+    if (windows === undefined || macos === undefined) throw new Error('incomplete sample');
+    const { sha256: _, ...withoutChecksum } = windows;
+    renderWithRouter(<DownloadPage downloads={{ macos, windows: withoutChecksum }} />);
+    expect(screen.getByRole('link', { name: 'Get for Linux' })).toHaveAttribute('href', site.links.releases);
+    expect(screen.getByRole('link', { name: 'Get for Windows' })).toHaveAttribute('href', windows.url);
+    expect(screen.getByTestId('download-windows')).not.toHaveTextContent('SHA-256');
+  });
+
+  it('logs the version that is downloaded', () => {
+    renderWithRouter(<DownloadPage downloads={downloads} />);
+    fireEvent.click(screen.getByRole('link', { name: 'Get for macOS' }));
+    expect(capture.records).toContainEqual(
+      expect.objectContaining({ message: 'download-click', data: { os: 'macos', version: '9.10.0' } }),
+    );
+  });
+});
+
+describe('ReleaseNotesPage', () => {
+  it('shows every version with its date, notes and a link of its own', () => {
+    renderWithRouter(<ReleaseNotesPage notes={sampleData.notes} />);
+    const releases = screen.getAllByRole('article');
+    expect(releases).toHaveLength(sampleData.notes.length);
+    const newest = screen.getByRole('article', { name: 'Version 9.10.0' });
+    expect(newest).toHaveTextContent('February 3, 2030');
+    expect(within(newest).getByRole('heading', { level: 2 })).toHaveAttribute('id', 'v9.10.0');
+    expect(within(newest).getByRole('heading', { level: 3, name: 'Features' })).toBeInTheDocument();
+    expect(within(newest).getByRole('link', { name: '9.10.0 on GitHub' })).toHaveAttribute(
+      'href',
+      `${site.links.releases}/tag/v9.10.0`,
+    );
+  });
+
+  it('refers to GitHub when the site was built without releases', () => {
+    renderWithRouter(<ReleaseNotesPage />);
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(screen.getByText(/The release notes are on the/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GitHub releases page' })).toHaveAttribute('href', site.links.releases);
   });
 });
 

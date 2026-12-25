@@ -858,6 +858,59 @@ code {
   flex: 1;
 }
 
+/* Version, size and checksum of the file, below the button. */
+.download-card__file,
+.download-card__checksum {
+  font-size: 0.875rem;
+  color: var(--color-ink-soft);
+  margin: 4px 0 0;
+}
+
+.download-card__checksum {
+  max-width: 100%;
+}
+
+.download-card__checksum summary {
+  /* At least 24px high, to be hit easily (WCAG 2.5.8). */
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.download-card__checksum code {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+}
+
+/* ---- Release notes page ------------------------------------------------------------ */
+
+.release-notes {
+  max-width: 860px;
+}
+
+.release {
+  padding-bottom: 32px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.release__version {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.release__meta {
+  font-size: 0.9062rem;
+  margin-bottom: 0;
+}
+
+.release__meta a,
+.page-hero__lede a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Closing sentence of the page; its links are not marked by color alone. */
 .download-note {
   text-align: center;
